@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-02
+
+Client and server must run the same Statusworks version: update both to 1.5.0.
+
+### Added
+
+- The HUD tooltip of one of your potion effects (with the inventory open) shows a short description of what the effect does, in gray after the effect's name and before its time. Statusworks has an English text for each of the 27 vanilla effects. The first language key that exists is used: `statusworks.description.<mod>.<effect>` (for Speed `statusworks.description.minecraft.speed`), then `description.` with the effect's name key (for Speed `description.effect.moveSpeed`, the key [Potion Descriptions](https://www.curseforge.com/minecraft/mc-mods/potion-descriptions) reads, so resource packs made for it work too), then Statusworks' own text. An empty text shows no description, and a modded effect with neither key shows none. Statusworks adds nothing to potion item tooltips, and vanilla's effect list and Statusworks' own entries are not changed.
+- Client setting `potionDescriptions` (section `hud`, default `true`) turns the description off.
+- For Java mod authors: potion detail providers. On the client, `StatusworksClient.registerPotionDetailProvider(provider)` adds a provider that gets the player's active potion effect and the tooltip's detail lines, and may add, change or remove lines, for example a value computed from the effect's level. Providers run in registration order; a line that starts with a formatting code keeps its color, others are gray. A provider that fails is logged and, after repeated failures, switched off; the tooltip is still drawn. Registering on a dedicated server does nothing. A mod that uses it should declare `required-after:statusworks@[1.5.0,)` (see the [Java guide](docs/java-api.md#potion-detail-lines)).
+
+### Compatibility
+
+- With Potion Descriptions installed, its texts are shown in Statusworks' potion effect tooltips instead of Statusworks' own. Potion Descriptions' own text on potion items stays as it is.
+
 ## [1.4.0] - 2026-11-18
 
 Client and server must run the same Statusworks version: update both to 1.4.0.

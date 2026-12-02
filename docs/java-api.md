@@ -4,7 +4,7 @@ This guide is for mod authors. Statusworks gives your mod statuses, pools, marks
 
 ## Setup
 
-- Compile against the Statusworks jar and declare `dependencies = "required-after:statusworks"` in your `@Mod`; a mod that uses the status snapshot declares `required-after:statusworks@[1.4.0,)`, so with an older Statusworks, Forge stops at startup with a missing-dependency error instead of failing later.
+- Compile against the Statusworks jar and declare `dependencies = "required-after:statusworks"` in your `@Mod`; a mod that uses the status snapshot declares `required-after:statusworks@[1.4.0,)`, and one that registers a potion detail provider declares `required-after:statusworks@[1.5.0,)`, so with an older Statusworks, Forge stops at startup with a missing-dependency error instead of failing later.
 - Everything public is under `com.mahghuuuls.statusworks.api`. Nothing outside that package is API.
 - Register definitions during startup (pre-init to post-init). Definitions freeze when loading completes; a later registration is refused.
 - Operations run on the server. On a client world they do nothing.
@@ -117,6 +117,29 @@ public void settled(EntityLivingBase entity, Map<String, Double> group) {
 ## Client view
 
 On the client, `api.client.StatusworksClient.view()` gives a read-only `StatusworksClientView` (it is `null` on a dedicated server and before the client has started): `ownEntries()` (the player's own entries, including ones the player hid on the HUD) and `nearbyEntries()` (entries with particles that this player is sent, by entity id; author-hidden definitions never appear). Each `ClientEntry` has the definition id, kind, name, count, amount, capacity, remaining time, the other participant of a mark, whether it is active, and `harmful()`: whether the entry is a debuff by its definition (a mark in your own entries uses your side's value; a mark on another entity uses the target's value). Use it to draw your own visuals; it changes nothing.
+
+## Potion detail lines
+
+With the inventory open, pointing at one of the player's own potion effects on the Statusworks HUD shows a tooltip: the effect's name, "Harmful" for a harmful effect, the detail lines, the remaining time and a line explaining the timer. A potion detail provider adds to the detail lines, for example a value your mod computes from the effect's level:
+
+```java
+// com.mahghuuuls.statusworks.api.client.StatusworksClient, net.minecraft.init.MobEffects,
+// net.minecraft.util.text.TextFormatting
+StatusworksClient.registerPotionDetailProvider((effect, lines) -> {
+    if (effect.getPotion() == MobEffects.RESISTANCE) {
+        int percent = Math.min(100, 20 * (effect.getAmplifier() + 1));
+        lines.add(TextFormatting.BLUE + "Takes " + percent + " percent less damage in total");
+    }
+});
+```
+
+- Register during mod loading. Calling it from common code is safe: on a dedicated server the provider is kept and never called. Statusworks draws your lines as given; to translate them, call `I18n` from client-only code (your client proxy).
+- It runs on the client thread every frame the player points at a potion entry, so keep it quick and do not change game state from it. `effect.getPotion()` and `effect.getAmplifier()` give the potion and its level (0 for level I).
+- Providers run in the order they were registered, each getting the list as the provider before it left it. The list may already hold the effect description and earlier providers' lines; a provider may add, change or remove lines.
+- A line that starts with a formatting code (the section sign and one of `0-9`, `a-f`, `k-o` or `r`, such as `TextFormatting.BLUE`) is drawn as written; any other line is drawn gray, like Statusworks descriptions.
+- A provider that throws loses the changes of that call and the other providers still run. Its first error is logged with its class; after 10 failures in a row it is switched off until the game restarts, with one more log line. Nothing is sent to chat.
+- The effect description comes from the language table, before the providers run: `statusworks.description.<mod>.<effect>`, else `description.` with the effect's name key (the key Potion Descriptions reads), else Statusworks' own text for vanilla effects. To give your own effect a description, add one of those keys to your mod's language file. Language texts are formatted by the game: write `%%` for a percent sign. The player can turn descriptions off (`potionDescriptions`); providers still run.
+- Only the player's own potion effects on the Statusworks HUD have this tooltip (`potionEffects`, on by default). A potion whose `shouldRenderHUD` returns false, an effect the player hides with `hiddenEntries`, and the effects folded into the "+N" cell (which lists names only) reach no provider. Potion items, vanilla's effect list and the tooltips of statuses, pools, marks and cooldowns are not changed.
 
 ## What you can build
 

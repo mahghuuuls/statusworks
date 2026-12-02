@@ -247,6 +247,15 @@ if (!result.succeeded) {
 }
 ```
 
+## Potion effect descriptions
+
+This needs no script. With the inventory open, pointing at one of your potion effects on the HUD shows a description of the effect. A resource pack changes it with a language key:
+
+- `statusworks.description.<mod>.<effect>`, the effect's id with `.` for `:`, for example `statusworks.description.minecraft.speed`: Statusworks' tooltip only.
+- `description.` with the effect's name key, for example `description.effect.moveSpeed`: every mod that reads that key, such as Potion Descriptions. Statusworks uses it when the first key is missing.
+- An empty text shows no description. Without either key, a vanilla effect shows Statusworks' own text and a modded effect shows none. Texts are formatted by the game: write `%%` for a percent sign.
+- Statusworks adds nothing to potion item tooltips. Players can turn descriptions off with `potionDescriptions` in `config/statusworks-client.cfg`.
+
 ## Testing your scripts
 
 - `/statusworks definitions` lists every definition with its file.

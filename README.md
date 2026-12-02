@@ -10,7 +10,7 @@ Statusworks is a Minecraft 1.12.2 Forge library that tracks custom state on play
 
 ## Identity and install sides
 
-- Mod id `statusworks`, version `1.4.0`, root package `com.mahghuuuls.statusworks`.
+- Mod id `statusworks`, version `1.5.0`, root package `com.mahghuuuls.statusworks`.
 - Required on the server and on every client. The server owns all state; clients only draw the HUD and particles they are sent.
 - Optional dependency: CraftTweaker, declared as `after:crafttweaker@[4.1.20,)`. Without it, everything except scripts works.
 - Built and tested for Forge 14.23.5 and Cleanroom.
@@ -35,9 +35,9 @@ Statusworks is a Minecraft 1.12.2 Forge library that tracks custom state on play
 - `statuses()`, `pools()`, `marks()`, `cooldowns()`, `contributions()` return the services that change and query state. Most operations return a result that says whether they succeeded and why not; a few return a boolean or a count.
 - A contribution type that implements `ContributionGroupType` also gets group signals: an invalidation before its values on an entity change and a settled signal with the complete values after; `contributions().group(entity, typeId)` says whether those values are current.
 - `statuses().snapshot(entity)` returns a read-only status snapshot: every status on one living entity that its author did not hide, with its name, icon, display flags, count, remaining time and per-source groups, for a mod that shows statuses its own way. Server only; it sends nothing.
-- `api.client.StatusworksClient` gives client-side code a read-only view of the entries the client was sent.
+- `api.client.StatusworksClient` gives client-side code a read-only view of the entries the client was sent, and `registerPotionDetailProvider(provider)` adds detail lines to the HUD tooltip of the player's own potion effects (client only; safe to call from common code).
 
-[`examples/JavaExample.java`](examples/JavaExample.java) registers a stacking status with a callback. The [Java guide](docs/java-api.md) covers registration, the services, the status snapshot, callbacks, custom contribution types with group signals, and the client view.
+[`examples/JavaExample.java`](examples/JavaExample.java) registers a stacking status with a callback. The [Java guide](docs/java-api.md) covers registration, the services, the status snapshot, callbacks, custom contribution types with group signals, the client view, and potion detail lines.
 
 ## CraftTweaker
 
@@ -69,6 +69,7 @@ Client, `config/statusworks-client.cfg`, section `hud`, read at start and at eac
 - `separateDebuffs` (default `true`): draw harmful entries as their own group after a gap, below the others (above them at a bottom anchor); the maximum, `+N`, and icons per row apply to each group.
 - `debuffBorder` (default `true`): a red border around each harmful entry's icon.
 - `potionFrame` (default `true`): vanilla's potion frame behind each potion effect.
+- `potionDescriptions` (default `true`): a potion effect's tooltip shows its description, from the first language key that exists: `statusworks.description.<mod>.<effect>` (Speed: `statusworks.description.minecraft.speed`), then `description.` with the effect's name key (Speed: `description.effect.moveSpeed`, the key Potion Descriptions reads, so resource packs made for it work too), then Statusworks' own English text for the 27 vanilla effects. An empty text shows no description; a modded effect with neither key shows none. Texts are formatted by the game: write `%%` for a percent sign. Statusworks adds nothing to potion item tooltips.
 
 Section `particles`: `enabled`.
 

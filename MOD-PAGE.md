@@ -1,8 +1,9 @@
 Statusworks is a library that tracks custom state on players and mobs: statuses with stacks, pools, marks between two entities, and cooldowns. Modpack creators define them with [CraftTweaker](https://www.curseforge.com/minecraft/mc-mods/crafttweaker) scripts, and mods define them through a Java API. Statusworks adds no content or gameplay effects of its own. On the client, it shows your potion effects on its HUD instead of vanilla's icons and inventory list, unless you turn that off.
+<br>
 
 <span style="color:#d6a100">**AI usage disclaimer:** This mod was developed with AI-agent assistance using [this agent workflow](https://github.com/mahghuuuls/minecraft-1.12.2-mod-agent-workflow). The project owner reviewed the work during development.</span>
 
----
+***
 
 ## What packs and mods can build with it
 
@@ -21,7 +22,18 @@ None of these come with Statusworks. They are examples of what a pack's scripts 
 - Buffs and debuffs are separate groups: debuffs sit in their own group after a gap, with a red border, and potion effects sit on vanilla's potion frame, so you can tell them apart at a glance.
 - In the inventory, pointing at an entry explains it: what it does, its exact time, who it came from, and whether it is harmful.
 - Some entries show particles on mobs and players; the pack decides who sees them.
-- `config/statusworks-client.cfg` lets you move the HUD to any of nine screen positions, change its size and layout direction, show a named list instead of the icon grid, hide single entries, turn off particles, show buffs and debuffs as one group, turn off the red borders or the potion frames, or keep vanilla's potion display. These settings only change what you see.
+- `config/statusworks-client.cfg` lets you move the HUD to any of nine screen positions, change its size and layout direction, show a named list instead of the icon grid, hide single entries, turn off particles, show buffs and debuffs as one group, turn off the red borders, the potion frames or the potion descriptions, or keep vanilla's potion display. These settings only change what you see.
+
+## Potion Effect Tooltips
+
+With the inventory open, pointing at one of your potion effects on the HUD shows its name, "Harmful" for a harmful effect, its potion description (what the effect does), and its remaining time.
+
+- Statusworks has a short English text for each vanilla effect. Effects from other mods show no text unless a mod or a resource pack adds one.
+- With [Potion Descriptions](https://www.curseforge.com/minecraft/mc-mods/potion-descriptions) installed, its text for an effect is shown instead of Statusworks' own text. Potion Descriptions still shows its texts on potion bottles; Statusworks adds nothing to them.
+- A resource pack can change these texts. A text under Potion Descriptions' key, `description.` and the key of the effect's name (for Speed, `description.effect.moveSpeed`), changes the text in both mods. A text under the Statusworks key, the effect's id with `.` for `:` (for Speed, `statusworks.description.minecraft.speed`), changes only the Statusworks tooltip.
+- Statusworks uses the first text it finds: its own key, then Potion Descriptions' key, then its built-in text. An empty text hides the description. Write `%%` for a percent sign.
+- Turn potion descriptions off with `potionDescriptions` in `config/statusworks-client.cfg`. If potion effects show the vanilla way instead of on the HUD, there is no tooltip and no potion description.
+- Java mods can add their own lines to these tooltips (see For Mod Authors).
 
 ## For Pack Creators
 
@@ -69,6 +81,7 @@ The Java API in `com.mahghuuuls.statusworks.api` gives your mod the same four ki
 - Get callbacks as lambdas when state changes.
 - Take a status snapshot on the server: every status on a living entity that its author did not hide, with its name, icon, stacks, remaining time and per-source groups. Your mod sends it to the players who should see it, to show statuses your own way.
 - Read the player's visible entries on the client to draw your own visuals.
+- Add your own lines to the Statusworks HUD tooltip of the player's own potion effects, such as a value your mod computes from the effect's level.
 
 Guide: [Using Statusworks from a Java mod](https://github.com/mahghuuuls/statusworks/blob/main/docs/java-api.md). Example: [JavaExample.java](https://github.com/mahghuuuls/statusworks/blob/main/examples/JavaExample.java).
 
