@@ -323,7 +323,7 @@ final class DevTestCommand extends CommandBase {
                         || !("on".equals(args[2]) || "off".equals(args[2]))) {
                     throw new WrongUsageException("/stwdev potiondetail throw <on|off>");
                 }
-                PotionDetailProbe.throwing = "on".equals(args[2]);
+                PotionDetailProbe.setThrowing("on".equals(args[2]));
                 log(sender, "potiondetail throw " + args[2]);
                 break;
             }
