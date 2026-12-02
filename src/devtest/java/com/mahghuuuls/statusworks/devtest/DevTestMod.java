@@ -339,6 +339,7 @@ public class DevTestMod {
                     Contribution.attribute("generic.armor", AttributeOperation.ADD, ValueForm.PER_STACK, 1)).build());
         }
         PotionDetailProbe.register(event.getSide().name());
+        MinecraftForge.EVENT_BUS.register(new KeylessPotion.Registrar());
         if (event.getSide().isClient()) {
             MinecraftForge.EVENT_BUS.register(new DevTestClientCheck());
             MinecraftForge.EVENT_BUS.register(new DevTestClientView());

@@ -3,3 +3,4 @@ statusworks_devtest.hud.none=Endless (translated)
 statusworks_devtest.hud.none.desc=Test status without a timer; this text comes from a translation key.
 statusworks_devtest.snapshot.texture=Bucket (translated)
 statusworks.description.minecraft.night_vision=Night Vision (test addon Statusworks key)
+effect.statusworks_devtest.keyless=Keyless Test Effect
