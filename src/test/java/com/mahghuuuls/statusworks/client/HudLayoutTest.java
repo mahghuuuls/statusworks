@@ -27,6 +27,7 @@ class HudLayoutTest {
         assertTrue(ClientSettings.SEPARATE_DEBUFFS_DEFAULT);
         assertTrue(ClientSettings.DEBUFF_BORDER_DEFAULT);
         assertTrue(ClientSettings.POTION_FRAME_DEFAULT);
+        assertTrue(ClientSettings.POTION_DESCRIPTIONS_DEFAULT);
     }
 
     @Test

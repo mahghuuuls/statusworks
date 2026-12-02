@@ -20,7 +20,8 @@ import java.util.List;
 /**
  * With the inventory open (survival or creative), draws the same HUD layout in the same place, at full brightness.
  * Pointing at an entry shows its name, its description, a pool's amount, the full time, what its timer means, a
- * mark's other participant, and for a {@code per_source} status each source's count and time.
+ * mark's other participant, and for a {@code per_source} status each source's count and time. A potion entry shows
+ * the detail lines of {@link PotionDetails} where a description goes.
  *
  * Pointing at the {@code +N} cell lists the entries over the maximum.
  *
@@ -32,13 +33,15 @@ import java.util.List;
 public final class DetailView {
 
     private final HudRenderer hud;
+    private final PotionDetails potionDetails;
     /** Where each entry was drawn in this frame, found while drawing the foreground layer. */
     private List<HudRenderer.Hit> hits = Collections.emptyList();
     /** Whether the foreground layer drew the entries in this frame. */
     private boolean drawnInForeground;
 
-    DetailView(HudRenderer hud) {
+    DetailView(HudRenderer hud, PotionDetails potionDetails) {
         this.hud = hud;
+        this.potionDetails = potionDetails;
     }
 
     @SubscribeEvent
@@ -92,15 +95,17 @@ public final class DetailView {
         return lines;
     }
 
-    private static List<String> tooltip(ClientStore.Shown s) {
+    private List<String> tooltip(ClientStore.Shown s) {
         HudDefinition row = s.row;
         List<String> lines = new ArrayList<>();
         lines.add(EntryRows.title(s));
         if (HudGroups.harmful(s)) {
             lines.add("§c" + I18n.format("statusworks.detail.harmful"));
         }
-        if (row.description != null) {
-            lines.add("§7" + (row.descriptionIsKey ? I18n.format(row.description) : row.description));
+        if (s.potion != null) {
+            lines.addAll(potionDetails.lines(s.potion));
+        } else if (row.description != null) {
+            lines.add(DetailLines.GRAY + (row.descriptionIsKey ? I18n.format(row.description) : row.description));
         }
         if (row.kind == HudDefinition.POOL && row.showAmount) {
             lines.add("§f" + HudText.amount(s.entry.amount, s.entry.capacity, row.decimals));

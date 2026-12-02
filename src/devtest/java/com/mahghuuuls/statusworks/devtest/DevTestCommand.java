@@ -69,7 +69,7 @@ final class DevTestCommand extends CommandBase {
                 + "|load [clear|count]|group <type> <ok|throw|refuse> [times]|group read|group readold"
                 + "|settled <add|throw|off>|mana <reset|accept|arm>|loop <on|off|starttick>"
                 + "|loop count <n> [clearmana] [arm]|loop peer <stwloop mob> [n]|watch <ticks> [mob]|canceljoin [mob]"
-                + "|snapshot [self|<entity>|keep [<entity>]|kept|hold [<entity>]|held]"
+                + "|snapshot [self|<entity>|keep [<entity>]|kept|hold [<entity>]|held]|potiondetail throw <on|off>"
                 + "|deepchain>";
     }
 
@@ -315,6 +315,16 @@ final class DevTestCommand extends CommandBase {
                 GroupTestTypes.watchTicks = parseInt(args[1], 1);
                 log(sender, "watch ticks=" + GroupTestTypes.watchTicks + " mob=" + (mob == null ? "none"
                         : mob.getName()) + " tick=" + GroupTestTypes.tick());
+                break;
+            }
+            case "potiondetail": {
+                // /stwdev potiondetail throw on|off: the test throwing potion detail provider (single player)
+                if (args.length != 3 || !"throw".equals(args[1])
+                        || !("on".equals(args[2]) || "off".equals(args[2]))) {
+                    throw new WrongUsageException("/stwdev potiondetail throw <on|off>");
+                }
+                PotionDetailProbe.throwing = "on".equals(args[2]);
+                log(sender, "potiondetail throw " + args[2]);
                 break;
             }
             case "snapshot": {

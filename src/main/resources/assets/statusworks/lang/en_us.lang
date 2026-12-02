@@ -13,3 +13,34 @@ statusworks.detail.inactive=Inactive: the other one is not near or not loaded.
 statusworks.detail.harmful=Harmful
 statusworks.detail.nosource=No source
 statusworks.detail.group=%s: %s (%s)
+
+# Potion effect descriptions (1.5.0), written for Statusworks. Shown in the HUD tooltip of an active effect
+# when no other text is set. Statusworks reads statusworks.description.<mod>.<effect> first (only its own
+# tooltip), then description.<effect name> (Potion Descriptions and resource packs), then these.
+statusworks.builtin_description.minecraft.speed=Increases movement speed by 20 percent per level.
+statusworks.builtin_description.minecraft.slowness=Decreases movement speed by 15 percent per level.
+statusworks.builtin_description.minecraft.haste=Increases mining speed by 20 percent and attack speed by 10 percent per level.
+statusworks.builtin_description.minecraft.mining_fatigue=Greatly decreases mining speed and decreases attack speed.
+statusworks.builtin_description.minecraft.strength=Increases melee damage by 1.5 hearts per level.
+statusworks.builtin_description.minecraft.instant_health=Instantly restores health: 2 hearts at level I, doubling with each level.
+statusworks.builtin_description.minecraft.instant_damage=Instantly deals damage: 3 hearts at level I, doubling with each level.
+statusworks.builtin_description.minecraft.jump_boost=Lets you jump higher and take less fall damage.
+statusworks.builtin_description.minecraft.nausea=Makes the screen wobble and warp.
+statusworks.builtin_description.minecraft.regeneration=Heals you a little at a time; higher levels heal faster.
+statusworks.builtin_description.minecraft.resistance=Reduces incoming damage by 20 percent per level.
+statusworks.builtin_description.minecraft.fire_resistance=Protects from fire, lava and burning damage.
+statusworks.builtin_description.minecraft.water_breathing=Lets you breathe underwater and see farther in water.
+statusworks.builtin_description.minecraft.invisibility=Makes the body invisible; armor and held items still show.
+statusworks.builtin_description.minecraft.blindness=Limits sight to a short distance and stops sprinting.
+statusworks.builtin_description.minecraft.night_vision=Lets you see in the dark.
+statusworks.builtin_description.minecraft.hunger=Makes you hungry faster.
+statusworks.builtin_description.minecraft.weakness=Decreases melee damage by 2 hearts per level.
+statusworks.builtin_description.minecraft.poison=Takes health over time, but never below half a heart.
+statusworks.builtin_description.minecraft.wither=Takes health over time and can kill.
+statusworks.builtin_description.minecraft.health_boost=Increases maximum health by 2 hearts per level.
+statusworks.builtin_description.minecraft.absorption=Adds 2 extra hearts per level that take damage first.
+statusworks.builtin_description.minecraft.saturation=Restores hunger and saturation.
+statusworks.builtin_description.minecraft.glowing=Shows an outline that can be seen through blocks.
+statusworks.builtin_description.minecraft.levitation=Makes you float upward.
+statusworks.builtin_description.minecraft.luck=Improves some loot, mostly from fishing.
+statusworks.builtin_description.minecraft.unluck=Worsens some loot, mostly from fishing.

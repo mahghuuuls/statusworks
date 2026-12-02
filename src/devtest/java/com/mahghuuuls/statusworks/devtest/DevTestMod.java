@@ -338,9 +338,11 @@ public class DevTestMod {
             registerMark(MarkDefinition.builder(id("badmarkform")).contribute(MarkSide.TARGET,
                     Contribution.attribute("generic.armor", AttributeOperation.ADD, ValueForm.PER_STACK, 1)).build());
         }
+        PotionDetailProbe.register(event.getSide().name());
         if (event.getSide().isClient()) {
             MinecraftForge.EVENT_BUS.register(new DevTestClientCheck());
             MinecraftForge.EVENT_BUS.register(new DevTestClientView());
+            MinecraftForge.EVENT_BUS.register(new TooltipLog());
         }
     }
 

@@ -25,7 +25,7 @@ public final class ClientSetup {
         MinecraftForge.EVENT_BUS.register(store);
         HudRenderer hud = new HudRenderer(store, settings);
         MinecraftForge.EVENT_BUS.register(hud);
-        MinecraftForge.EVENT_BUS.register(new DetailView(hud));
+        MinecraftForge.EVENT_BUS.register(new DetailView(hud, new PotionDetails(settings, logger)));
         MinecraftForge.EVENT_BUS.register(new InventoryEffects(settings, logger));
         MinecraftForge.EVENT_BUS.register(new ParticleEmitter(store, settings));
         StatusworksClient.install(new ClientStatusworksView(store));
