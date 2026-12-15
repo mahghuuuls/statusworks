@@ -17,7 +17,7 @@ class HudGroupsTest {
 
     private static HudDefinition row(byte kind, boolean harmful, boolean harmfulOnTarget) {
         return new HudDefinition(0, "t:x", kind, "X", false, null, false, null, 0, null, true, true, true, 0, 0, 1,
-                "shared", null, -1, 0, false, harmful, harmfulOnTarget);
+                "shared", null, -1, 0, false, harmful, harmfulOnTarget, true, true, false);
     }
 
     @Test
@@ -44,7 +44,8 @@ class HudGroupsTest {
     /** A shown status entry of a definition with this value and this name. */
     private static ClientStore.Shown shown(String name, boolean harmful) {
         HudDefinition row = new HudDefinition(0, "t:" + name, HudDefinition.STATUS, name, false, null, false, null, 0,
-                null, true, true, true, 0, 0, 1, "shared", null, -1, 0, false, harmful, true);
+                null, true, true, true, 0, 0, 1, "shared", null, -1, 0, false, harmful, true, false,
+                false, false);
         HudEntry entry = new HudEntry(name, 0, HudEntry.OWN, 1, 0, 0, -1, true, null,
                 Collections.<HudEntry.Group>emptyList());
         return new ClientStore.Shown(row, entry, -1, Collections.<Integer>emptyList());

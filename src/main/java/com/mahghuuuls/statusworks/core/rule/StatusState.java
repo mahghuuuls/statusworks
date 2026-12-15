@@ -18,6 +18,8 @@ public final class StatusState {
         int count;
         /** Age at which the shared or gradual timer runs out, or -1 when there is none. */
         long deadline = -1;
+        /** The full length of that timer, or {@link TimerTotals#UNKNOWN}; always unknown for independent stacks. */
+        int timerTotal = TimerTotals.UNKNOWN;
         /** Duration of the latest application, used to restart a gradual timer. */
         int lastDuration;
         /** Independent stacks: age of expiry to the number of stacks that expire then. */
@@ -31,6 +33,10 @@ public final class StatusState {
             return deadline;
         }
 
+        public int timerTotal() {
+            return timerTotal;
+        }
+
         public int lastDuration() {
             return lastDuration;
         }
@@ -40,10 +46,11 @@ public final class StatusState {
             return Collections.unmodifiableMap(stacks);
         }
 
-        /** Restores saved data; used by the save format only. */
-        public void restore(int count, long deadline, int lastDuration) {
+        /** Restores saved data, with the age of the instance; used by the save format only. */
+        public void restore(long age, int count, long deadline, int timerTotal, int lastDuration) {
             this.count = count;
             this.deadline = deadline;
+            this.timerTotal = TimerTotals.restored(timerTotal, age, deadline);
             this.lastDuration = lastDuration;
         }
 

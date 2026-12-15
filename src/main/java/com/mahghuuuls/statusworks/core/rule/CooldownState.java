@@ -8,6 +8,8 @@ public final class CooldownState {
 
     long age;
     long end;
+    /** The full length of the timer, or {@link TimerTotals#UNKNOWN}. */
+    int timerTotal = TimerTotals.UNKNOWN;
 
     public long age() {
         return age;
@@ -17,9 +19,14 @@ public final class CooldownState {
         return end;
     }
 
+    public int timerTotal() {
+        return timerTotal;
+    }
+
     /** Restores saved data; used by the save format only. */
-    public void restore(long age, long end) {
+    public void restore(long age, long end, int timerTotal) {
         this.age = age;
         this.end = end;
+        this.timerTotal = TimerTotals.restored(timerTotal, age, end);
     }
 }

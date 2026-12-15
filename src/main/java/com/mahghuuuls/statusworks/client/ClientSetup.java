@@ -9,7 +9,7 @@ import java.io.File;
 
 /**
  * Starts the client side: settings, the store that receives the server's entries, the HUD, the detail view, the
- * particles, and the read-only view for addons.
+ * particles, the read-only view for addons, and the player entries for other HUD mods.
  */
 public final class ClientSetup {
 
@@ -23,11 +23,13 @@ public final class ClientSetup {
         ClientStore store = new ClientStore(settings, logger);
         StatusworksNetwork.setReceiver(store);
         MinecraftForge.EVENT_BUS.register(store);
-        HudRenderer hud = new HudRenderer(store, settings);
+        Takeovers takeovers = new Takeovers();
+        HudRenderer hud = new HudRenderer(store, settings, takeovers);
         MinecraftForge.EVENT_BUS.register(hud);
         MinecraftForge.EVENT_BUS.register(new DetailView(hud, new PotionDetails(settings, logger)));
         MinecraftForge.EVENT_BUS.register(new InventoryEffects(settings, logger));
         MinecraftForge.EVENT_BUS.register(new ParticleEmitter(store, settings));
         StatusworksClient.install(new ClientStatusworksView(store));
+        StatusworksClient.installPlayerEntries(new ClientPlayerEntries(store, takeovers));
     }
 }

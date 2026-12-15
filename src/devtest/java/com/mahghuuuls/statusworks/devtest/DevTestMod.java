@@ -2,6 +2,9 @@ package com.mahghuuuls.statusworks.devtest;
 
 import com.mahghuuuls.statusworks.api.RegistrationResult;
 import com.mahghuuuls.statusworks.api.StatusworksApi;
+import com.mahghuuuls.statusworks.api.client.EntryRef;
+import com.mahghuuuls.statusworks.api.client.PlayerEntries;
+import com.mahghuuuls.statusworks.api.client.StatusworksClient;
 import com.mahghuuuls.statusworks.api.definition.AttributeOperation;
 import com.mahghuuuls.statusworks.api.definition.Contribution;
 import com.mahghuuuls.statusworks.api.definition.CooldownDefinition;
@@ -294,6 +297,20 @@ public class DevTestMod {
                 .presentation(Presentation.builder().nameKey("statusworks_devtest.snapshot.texture")
                         .iconTexture("minecraft:textures/items/bucket_water.png").priority(4).showCount(false)
                         .showTime(false).build()).build());
+        // Player entries tests: one hidden definition of each other kind ("secret" is the status), a mark whose
+        // particles reach a client while neither side has it on its HUD, and one id in two kinds.
+        Presentation hidden = Presentation.builder().hidden().build();
+        registerPool(PoolDefinition.builder(id("hpool")).capacity(10).presentation(hidden).build());
+        registerMark(MarkDefinition.builder(id("hmark")).defaultDuration(6000).presentation(hidden).build());
+        registerCooldown(CooldownDefinition.builder(id("hcooldown")).defaultDuration(6000).presentation(hidden).build());
+        registerMark(MarkDefinition.builder(id("mglow")).defaultDuration(6000)
+                .presentation(Presentation.builder().markHud(false, false)
+                        .particles(Particles.builder("happyVillager").perSecond(2).build()).build()).build());
+        // -Dstatusworks.devtest.hidetwin=true: its author hides the status, for a restart card.
+        register(StatusDefinition.builder(id("twin")).limit(5).defaultDuration(6000)
+                .presentation(Boolean.getBoolean("statusworks.devtest.hidetwin") ? hidden
+                        : Presentation.builder().build()).build());
+        registerCooldown(CooldownDefinition.builder(id("twin")).defaultDuration(400).build());
         for (String filler : new String[]{"fill1", "fill2", "fill3"}) {
             register(StatusDefinition.builder(id(filler)).defaultDuration(6000)
                     .presentation(Presentation.builder().priority(9).build()).build());
@@ -344,6 +361,7 @@ public class DevTestMod {
             MinecraftForge.EVENT_BUS.register(new DevTestClientCheck());
             MinecraftForge.EVENT_BUS.register(new DevTestClientView());
             MinecraftForge.EVENT_BUS.register(new TooltipLog());
+            MinecraftForge.EVENT_BUS.register(new DevTestTakeover());
         }
     }
 
@@ -351,6 +369,12 @@ public class DevTestMod {
     public void serverStarting(FMLServerStartingEvent event) {
         RegistrationResult late = StatusworksApi.registerStatus(StatusDefinition.builder(id("late")).build());
         LOGGER.info("[stw-devtest] late registration result: {}", late);
+        if (event.getServer().isDedicatedServer()) {
+            PlayerEntries entries = StatusworksClient.playerEntries();
+            LOGGER.info("[stw-devtest] player entries on a dedicated server: {}", entries == null ? "not available"
+                    : "ready=" + entries.isReady() + " definitions=" + entries.definitions().size() + " state="
+                    + entries.state(EntryRef.of(EntryRef.STATUS, id("shared"))));
+        }
         event.registerServerCommand(new DevTestCommand());
         if (Boolean.getBoolean(DevTestLoad.AUTO_PROPERTY)) {
             LOGGER.info("[stw-devtest] {} set: the budget load runs by itself", DevTestLoad.AUTO_PROPERTY);

@@ -76,11 +76,11 @@ public final class StatusRules {
             }
         } else if (mode == ExpirationMode.NONE) {
             group.count += added;
-            group.deadline = -1;
+            dropTimer(group);
         } else if (newGroup) {
             if (added > 0) {
                 group.count += added;
-                group.deadline = state.age + ticks;
+                startTimer(state, group, ticks);
                 group.lastDuration = ticks;
             }
         } else {
@@ -95,10 +95,22 @@ public final class StatusRules {
         return new Applied(added, rejected, totalBefore, state.total());
     }
 
+    /** Starts a group's one timer over with its full length. */
+    private static void startTimer(StatusState state, StatusState.Group group, int ticks) {
+        group.deadline = state.age + ticks;
+        group.timerTotal = ticks;
+    }
+
+    /** Leaves a group without its one timer. */
+    private static void dropTimer(StatusState.Group group) {
+        group.deadline = -1;
+        group.timerTotal = TimerTotals.UNKNOWN;
+    }
+
     private static void refresh(StatusDefinition definition, StatusState state, StatusState.Group group, int ticks) {
         RefreshRule rule = definition.refresh();
         if (rule == RefreshRule.RESET) {
-            group.deadline = state.age + ticks;
+            startTimer(state, group, ticks);
         } else if (rule == RefreshRule.EXTEND) {
             long remaining = Math.max(0, group.deadline - state.age);
             long extended = remaining + ticks;
@@ -107,6 +119,7 @@ public final class StatusRules {
                 extended = Math.max(remaining, maximum);
             }
             group.deadline = state.age + extended;
+            group.timerTotal = TimerTotals.extended(group.timerTotal, extended);
         }
         // PRESERVE leaves the timer alone.
         group.lastDuration = ticks;
@@ -142,7 +155,11 @@ public final class StatusRules {
                 if (group.deadline >= 0 && state.age >= group.deadline && group.count > 0) {
                     group.count--;
                     expired++;
-                    group.deadline = group.count > 0 ? state.age + group.lastDuration : -1;
+                    if (group.count > 0) {
+                        startTimer(state, group, group.lastDuration);
+                    } else {
+                        dropTimer(group);
+                    }
                 }
             } else if (mode == ExpirationMode.INDEPENDENT) {
                 while (!group.stacks.isEmpty() && group.stacks.firstKey() <= state.age) {
@@ -222,7 +239,7 @@ public final class StatusRules {
         }
         group.count -= take;
         if (group.count <= 0) {
-            group.deadline = -1;
+            dropTimer(group);
         }
         return take;
     }
@@ -266,7 +283,7 @@ public final class StatusRules {
             if (mode == ExpirationMode.INDEPENDENT) {
                 group.stacks.merge(state.age + definition.defaultDuration(), extra, Integer::sum);
             } else if (mode != ExpirationMode.NONE && current == 0) {
-                group.deadline = state.age + definition.defaultDuration();
+                startTimer(state, group, definition.defaultDuration());
                 group.lastDuration = definition.defaultDuration();
             }
             group.count = target;
@@ -288,6 +305,25 @@ public final class StatusRules {
             return -1;
         }
         return clampTicks(best - state.age);
+    }
+
+    /**
+     * The full length of the timer that {@link #remaining} gives without a key: of two groups that end together the
+     * larger one. {@link TimerTotals#UNKNOWN} without a timer and for independent stacks.
+     */
+    public static int timerTotal(StatusDefinition definition, StatusState state) {
+        long best = Long.MAX_VALUE;
+        int total = TimerTotals.UNKNOWN;
+        for (StatusState.Group group : state.groups.values()) {
+            long age = soonest(definition, group);
+            if (age < best) {
+                best = age;
+                total = group.timerTotal;
+            } else if (age == best) {
+                total = Math.max(total, group.timerTotal);
+            }
+        }
+        return total;
     }
 
     /** Whether an instance outlives its entity's death: only on a player, and only with the {@code keep} rule. */
@@ -336,23 +372,24 @@ public final class StatusRules {
                 if (group.stacks.isEmpty()) {
                     long at = group.deadline >= 0 ? group.deadline : state.age + definition.defaultDuration();
                     group.stacks.put(at, group.count);
-                    group.deadline = -1;
+                    dropTimer(group);
                     changed = true;
                 }
             } else {
                 if (!group.stacks.isEmpty()) {
                     group.deadline = group.stacks.firstKey();
+                    group.timerTotal = TimerTotals.UNKNOWN;
                     group.stacks.clear();
                     changed = true;
                 }
                 if (mode == ExpirationMode.NONE) {
                     if (group.deadline >= 0) {
-                        group.deadline = -1;
+                        dropTimer(group);
                         changed = true;
                     }
                 } else {
                     if (group.deadline < 0) {
-                        group.deadline = state.age + definition.defaultDuration();
+                        startTimer(state, group, definition.defaultDuration());
                         changed = true;
                     }
                     if (group.lastDuration < 1) {
@@ -385,6 +422,9 @@ public final class StatusRules {
             merged.count += group.count;
             if (group.deadline >= 0 && (merged.deadline < 0 || group.deadline < merged.deadline)) {
                 merged.deadline = group.deadline;
+                merged.timerTotal = group.timerTotal;
+            } else if (group.deadline >= 0 && group.deadline == merged.deadline) {
+                merged.timerTotal = Math.max(merged.timerTotal, group.timerTotal);
             }
             merged.lastDuration = Math.max(merged.lastDuration, group.lastDuration);
             for (Map.Entry<Long, Integer> entry : group.stacks.entrySet()) {

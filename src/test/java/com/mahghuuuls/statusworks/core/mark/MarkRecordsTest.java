@@ -1,5 +1,9 @@
 package com.mahghuuuls.statusworks.core.mark;
 
+import com.mahghuuuls.statusworks.api.definition.MarkDefinition;
+import com.mahghuuuls.statusworks.api.definition.RefreshRule;
+import com.mahghuuuls.statusworks.core.rule.MarkLimits;
+import com.mahghuuuls.statusworks.core.rule.TimerTotals;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import org.junit.jupiter.api.Test;
@@ -63,11 +67,33 @@ class MarkRecordsTest {
     }
 
     @Test
+    void aMarkStartsAndRefreshesItsTimerWithItsTotal() {
+        MarkRecord r = mark(new MarkRecords(), "t:m", A, X);
+        r.startTimer(400);
+        assertEquals(400, r.endAge);
+        assertEquals(400, r.timerTotal);
+        r.age = 300;
+        r.refreshTimer(MarkDefinition.builder("t:m").refresh(RefreshRule.EXTEND).build(), 50);
+        assertEquals(450, r.endAge);
+        assertEquals(400, r.timerTotal, "150 left of 400");
+        r.refreshTimer(MarkDefinition.builder("t:m").refresh(RefreshRule.PRESERVE).build(), 900);
+        assertEquals(450, r.endAge);
+        assertEquals(400, r.timerTotal);
+        r.refreshTimer(MarkDefinition.builder("t:m").refresh(RefreshRule.RESET).build(), 60);
+        assertEquals(360, r.endAge);
+        assertEquals(60, r.timerTotal);
+        r.startTimer(0);
+        assertEquals(MarkLimits.NO_END, r.endAge);
+        assertEquals(TimerTotals.UNKNOWN, r.timerTotal);
+    }
+
+    @Test
     void theSaveFormatRoundTripsEveryField() {
         MarkRecords records = new MarkRecords();
         MarkRecord r = mark(records, "t:m", A, X);
         r.age = 42;
         r.endAge = 600;
+        r.timerTotal = 700;
         r.inactiveTicks = 17;
         r.active = true;
         r.sourceName = "Steve";
@@ -87,13 +113,31 @@ class MarkRecordsTest {
         assertEquals(r.order, copy.order);
         assertEquals(42, copy.age);
         assertEquals(600, copy.endAge);
+        assertEquals(700, copy.timerTotal);
         assertEquals(17, copy.inactiveTicks);
         assertTrue(copy.active);
         assertEquals("Steve", copy.sourceName);
         assertEquals("Zombie", copy.targetName);
         assertEquals(-1, back.find("t:none", B, Y).endAge);
+        assertEquals(-1, back.find("t:none", B, Y).timerTotal);
         assertEquals(none.order, back.find("t:none", B, Y).order);
         assertEquals(records.nextOrder(), back.nextOrder(), "order numbers are never reused after a load");
+    }
+
+    @Test
+    void marksFromBeforeTheTotalLoadWithAnUnknownOne() {
+        MarkRecords records = new MarkRecords();
+        MarkRecord r = mark(records, "t:m", A, X);
+        r.age = 42;
+        r.endAge = 600;
+        r.timerTotal = 700;
+        NBTTagCompound nbt = MarkCodec.write(records);
+        assertEquals(1, nbt.getInteger("v"), "1.5.0 refuses a newer version, so it must stay");
+        nbt.getTagList("marks", 10).getCompoundTagAt(0).removeTag("tt");
+        MarkRecords back = new MarkRecords();
+        MarkCodec.read(nbt, back, w -> { });
+        assertEquals(600, back.find("t:m", A, X).endAge);
+        assertEquals(-1, back.find("t:m", A, X).timerTotal);
     }
 
     @Test

@@ -9,6 +9,7 @@ import com.mahghuuuls.statusworks.core.rule.PoolState;
 import com.mahghuuuls.statusworks.core.rule.RemovalReason;
 import com.mahghuuuls.statusworks.core.rule.StatusRules;
 import com.mahghuuuls.statusworks.core.rule.StatusState;
+import com.mahghuuuls.statusworks.core.rule.TimerTotals;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraftforge.common.util.Constants;
@@ -28,6 +29,9 @@ import java.util.function.BiConsumer;
  *         cooldowns: [ { id, age, end } ],
  *         contrib: [ { key, attr, target, op, value } ] }
  * </pre>
+ *
+ * <p>A timer whose total is known also has it as {@code total} ({@code ltotal} for a pool lifetime). It came with
+ * 1.6.0 without a new version: data without it reads as an unknown total, and older versions ignore it.</p>
  *
  * <p>Reading restores instances as they were: no callback runs and nothing counts as a new application. An
  * instance whose definition is gone or disabled ends with reason {@code invalid}; one whose definition changed
@@ -68,6 +72,7 @@ public final class EntityStateCodec {
                 gt.setUniqueId("src", e.getKey());
                 gt.setInteger("count", g.count());
                 gt.setLong("deadline", g.deadline());
+                writeTotal(gt, "total", g.timerTotal());
                 gt.setInteger("last", g.lastDuration());
                 NBTTagList stacks = new NBTTagList();
                 for (Map.Entry<Long, Integer> st : g.stacks().entrySet()) {
@@ -93,6 +98,7 @@ public final class EntityStateCodec {
             t.setBoolean("capset", p.capacitySet());
             t.setLong("age", p.age());
             t.setLong("life", p.lifetimeEnd());
+            writeTotal(t, "ltotal", p.lifetimeTotal());
             t.setBoolean("paused", p.paused());
             t.setLong("page", p.progressAge());
             t.setLong("deadline", p.deadline());
@@ -106,6 +112,7 @@ public final class EntityStateCodec {
             t.setString("id", slot.id);
             t.setLong("age", slot.state.age());
             t.setLong("end", slot.state.end());
+            writeTotal(t, "total", slot.state.timerTotal());
             cooldowns.appendTag(t);
         }
         root.setTag("cooldowns", cooldowns);
@@ -152,7 +159,8 @@ public final class EntityStateCodec {
             for (int j = 0; j < groups.tagCount(); j++) {
                 NBTTagCompound gt = groups.getCompoundTagAt(j);
                 StatusState.Group g = status.restoreGroup(gt.getUniqueId("src"));
-                g.restore(gt.getInteger("count"), gt.getLong("deadline"), gt.getInteger("last"));
+                g.restore(status.age(), gt.getInteger("count"), gt.getLong("deadline"), gt.getInteger("total"),
+                        gt.getInteger("last"));
                 NBTTagList stacks = gt.getTagList("stacks", Constants.NBT.TAG_COMPOUND);
                 for (int k = 0; k < stacks.tagCount(); k++) {
                     NBTTagCompound one = stacks.getCompoundTagAt(k);
@@ -183,7 +191,8 @@ public final class EntityStateCodec {
             }
             PoolState pool = new PoolState();
             pool.restore(saved, t.getDouble("cap"), t.getBoolean("capset"), t.getLong("age"), t.getLong("life"),
-                    t.getBoolean("paused"), t.getLong("page"), t.getLong("deadline"), t.getBoolean("done"));
+                    t.getInteger("ltotal"), t.getBoolean("paused"), t.getLong("page"), t.getLong("deadline"),
+                    t.getBoolean("done"));
             if (PoolMath.fit(entry.definition(), pool)) {
                 warn.accept("poolfit:" + id, "saved pool " + id + " was fitted to its changed definition");
                 state.addLoadNote(new EntityState.LoadNote("pool", id, saved, pool.amount(), null));
@@ -195,7 +204,7 @@ public final class EntityStateCodec {
             NBTTagCompound t = cooldowns.getCompoundTagAt(i);
             String id = t.getString("id");
             CooldownState cooldown = new CooldownState();
-            cooldown.restore(t.getLong("age"), t.getLong("end"));
+            cooldown.restore(t.getLong("age"), t.getLong("end"), t.getInteger("total"));
             if (!CooldownRules.running(cooldown)) {
                 continue;
             }
@@ -215,6 +224,12 @@ public final class EntityStateCodec {
             NBTTagCompound t = contrib.getCompoundTagAt(i);
             state.contributions().restore(t.getString("key"), new Applied(t.getBoolean("attr"), t.getString("target"),
                     t.getInteger("op"), t.getDouble("value")));
+        }
+    }
+
+    private static void writeTotal(NBTTagCompound timer, String key, int total) {
+        if (total != TimerTotals.UNKNOWN) {
+            timer.setInteger(key, total);
         }
     }
 

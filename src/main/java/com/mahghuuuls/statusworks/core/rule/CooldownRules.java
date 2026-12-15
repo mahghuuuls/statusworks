@@ -22,7 +22,7 @@ public final class CooldownRules {
     /** A newly started cooldown of {@code ticks}. */
     public static CooldownState start(int ticks) {
         CooldownState state = new CooldownState();
-        state.end = ticks;
+        restart(state, ticks);
         return state;
     }
 
@@ -49,10 +49,12 @@ public final class CooldownRules {
     /** Sets a new remaining time. */
     public static void restart(CooldownState state, int ticks) {
         state.end = state.age + ticks;
+        state.timerTotal = ticks;
     }
 
     public static void extend(CooldownState state, int ticks) {
         state.end += ticks;
+        state.timerTotal = TimerTotals.extended(state.timerTotal, state.end - state.age);
     }
 
     /** Removes time; returns whether the cooldown has ended (no time left, including exactly 0). */

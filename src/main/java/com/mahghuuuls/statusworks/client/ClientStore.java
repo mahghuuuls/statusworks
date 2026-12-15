@@ -12,11 +12,14 @@ import org.apache.logging.log4j.Logger;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * What this client knows: the server's presentation table, the player's own entries, and the entries of other
@@ -24,7 +27,7 @@ import java.util.Map;
  * knows definitions only from the server's table, never from its own scripts. Filled from the network thread
  * through the main thread; read only on the main thread.
  */
-public final class ClientStore implements ClientReceiver {
+public final class ClientStore implements ClientReceiver, ClientPlayerEntries.Source {
 
     /** One entry as received, with the client tick it arrived on. */
     static final class Received {
@@ -62,10 +65,13 @@ public final class ClientStore implements ClientReceiver {
 
     private final ClientSettings settings;
     private final Logger logger;
-    private final Map<Integer, HudDefinition> table = new HashMap<>();
+    /** By index, in the server's order: by kind, then by registration. */
+    private final Map<Integer, HudDefinition> table = new TreeMap<>();
     private final Map<String, Received> entries = new LinkedHashMap<>();
     /** Entries of other entities by network entity id. */
     private final Map<Integer, Map<String, Received>> audience = new HashMap<>();
+    /** Whether this connection has received its own snapshot, so a missing entry is known to be absent. */
+    private boolean ready;
     private long clientTicks;
 
     ClientStore(ClientSettings settings, Logger logger) {
@@ -76,9 +82,7 @@ public final class ClientStore implements ClientReceiver {
     @Override
     public void onTable(List<HudDefinition> rows) {
         Minecraft.getMinecraft().addScheduledTask(() -> {
-            table.clear();
-            entries.clear();
-            audience.clear();
+            forget();
             for (HudDefinition row : rows) {
                 table.put(row.index, row);
             }
@@ -103,6 +107,7 @@ public final class ClientStore implements ClientReceiver {
             for (HudEntry e : changed) {
                 entries.put(e.key, new Received(e, clientTicks));
             }
+            ready |= snapshot;
             logger.debug("Statusworks: received entries snapshot={} changed={} removed={} now={}", snapshot,
                     changed.size(), removed.size(), entries.size());
         });
@@ -142,11 +147,40 @@ public final class ClientStore implements ClientReceiver {
 
     @SubscribeEvent
     public void onDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
-        Minecraft.getMinecraft().addScheduledTask(() -> {
-            table.clear();
-            entries.clear();
-            audience.clear();
-        });
+        Minecraft.getMinecraft().addScheduledTask(this::forget);
+    }
+
+    /** Drops everything of a connection. */
+    private void forget() {
+        ready = false;
+        table.clear();
+        entries.clear();
+        audience.clear();
+    }
+
+    @Override
+    public boolean isReady() {
+        return ready;
+    }
+
+    @Override
+    public Collection<HudDefinition> rows() {
+        return Collections.unmodifiableCollection(table.values());
+    }
+
+    @Override
+    public boolean hasEntry(HudDefinition row) {
+        for (Received r : entries.values()) {
+            if (r.entry.definition == row.index) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean hiddenByPlayer(String id) {
+        return settings.hidden.contains(id);
     }
 
     /** The entries to draw, without the ones the player hid, by author priority and then registration order. */
@@ -155,7 +189,8 @@ public final class ClientStore implements ClientReceiver {
     }
 
     /** Every own entry, also the ones the player hid on its HUD, in the same order. */
-    List<Shown> allOwn() {
+    @Override
+    public List<Shown> allOwn() {
         return shown(entries.values(), false);
     }
 

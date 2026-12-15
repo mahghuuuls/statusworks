@@ -1,5 +1,6 @@
 package com.mahghuuuls.statusworks.core.mark;
 
+import com.mahghuuuls.statusworks.core.rule.TimerTotals;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -12,7 +13,8 @@ import java.util.function.Consumer;
 
 /**
  * The save format of the mark store, version {@value #VERSION}: the creation order counter and one compound per
- * mark (definition id, participant UUIDs and names, order, age, end age, inactive ticks, active flag). A mark
+ * mark (definition id, participant UUIDs and names, order, age, end age, inactive ticks, active flag, and the
+ * timer total {@code tt} when it is known; data from before 1.6.0 has none, and older versions ignore it). A mark
  * entry that cannot be read is dropped with a warning; the others load. Data written by a newer version is not
  * read: the caller keeps it unchanged.
  */
@@ -43,6 +45,9 @@ final class MarkCodec {
             m.setLong("o", r.order);
             m.setLong("a", r.age);
             m.setLong("e", r.endAge);
+            if (r.timerTotal != TimerTotals.UNKNOWN) {
+                m.setInteger("tt", r.timerTotal);
+            }
             m.setInteger("i", r.inactiveTicks);
             m.setBoolean("act", r.active);
             list.appendTag(m);
@@ -67,6 +72,7 @@ final class MarkCodec {
                     nameOr(m, "sn", source), nameOr(m, "tn", target));
             r.age = Math.max(0, m.getLong("a"));
             r.endAge = m.hasKey("e", 4) ? m.getLong("e") : -1;
+            r.timerTotal = TimerTotals.restored(m.getInteger("tt"), r.age, r.endAge);
             r.inactiveTicks = Math.max(0, m.getInteger("i"));
             r.active = m.getBoolean("act");
             loaded.add(r);

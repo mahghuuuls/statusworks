@@ -16,6 +16,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 /**
  * With the inventory open (survival or creative), draws the same HUD layout in the same place, at full brightness.
@@ -31,6 +32,9 @@ import java.util.List;
  * instead.</p>
  */
 public final class DetailView {
+
+    /** This view shows every entry, also those another mod took over on the gameplay HUD. */
+    private static final Set<String> NONE_TAKEN = Collections.emptySet();
 
     private final HudRenderer hud;
     private final PotionDetails potionDetails;
@@ -55,7 +59,7 @@ public final class DetailView {
         // The foreground layer is drawn relative to the container; move back to screen positions.
         GlStateManager.pushMatrix();
         GlStateManager.translate(-gui.getGuiLeft(), -gui.getGuiTop(), 0);
-        hits = hud.draw(mc, gui.width, gui.height);
+        hits = hud.draw(mc, gui.width, gui.height, NONE_TAKEN);
         GlStateManager.popMatrix();
         drawnInForeground = true;
         // Vanilla draws the stack on the cursor next, expecting the item lighting it set before this event.
@@ -75,7 +79,7 @@ public final class DetailView {
             return;
         }
         if (!foreground) {
-            drawn = hud.draw(mc, gui.width, gui.height);
+            drawn = hud.draw(mc, gui.width, gui.height, NONE_TAKEN);
         }
         for (HudRenderer.Hit h : drawn) {
             if (h.contains(event.getMouseX(), event.getMouseY())) {

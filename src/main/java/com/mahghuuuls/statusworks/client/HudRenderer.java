@@ -6,12 +6,15 @@ import net.minecraft.client.gui.inventory.GuiContainerCreative;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Draws the player's entries on the screen after the vanilla overlay: by default an icon grid at the top right, the
@@ -57,14 +60,32 @@ public final class HudRenderer {
 
     private final ClientStore store;
     private final ClientSettings settings;
+    private final Takeovers takeovers;
     private final PotionEntries potions;
     private final EntryRows rows;
 
-    HudRenderer(ClientStore store, ClientSettings settings) {
+    HudRenderer(ClientStore store, ClientSettings settings, Takeovers takeovers) {
         this.store = store;
         this.settings = settings;
+        this.takeovers = takeovers;
         this.potions = new PotionEntries(settings);
         this.rows = new EntryRows(settings);
+    }
+
+    /** Starts the pass in which other mods may take entries over, before they ask. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onOverlayStart(RenderGameOverlayEvent.Pre event) {
+        if (event.getType() == RenderGameOverlayEvent.ElementType.ALL) {
+            takeovers.begin();
+        }
+    }
+
+    /** Ends a pass that never reached this HUD's turn, because another mod canceled the overlay. */
+    @SubscribeEvent
+    public void onFrameEnd(TickEvent.RenderTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            takeovers.end();
+        }
     }
 
     /** With the player's potion effects on this HUD, vanilla's own icons at the top right are not drawn. */
@@ -92,21 +113,30 @@ public final class HudRenderer {
 
     @SubscribeEvent
     public void onOverlay(RenderGameOverlayEvent.Post event) {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (event.getType() != RenderGameOverlayEvent.ElementType.ALL || mc.player == null
-                || !hudVisible(mc) || inventoryOpen(mc.currentScreen)) {
+        if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) {
             return;
         }
-        draw(mc, event.getResolution().getScaledWidth(), event.getResolution().getScaledHeight());
+        // Before any other return: a request after this HUD's turn gets nothing, whether or not it drew.
+        Set<String> taken = takeovers.end();
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.player == null || !hudVisible(mc) || inventoryOpen(mc.currentScreen)) {
+            return;
+        }
+        draw(mc, event.getResolution().getScaledWidth(), event.getResolution().getScaledHeight(), taken);
     }
 
-    /** Draws the entries for a screen of this size and returns where each one was drawn. */
-    List<Hit> draw(Minecraft mc, int screenWidth, int screenHeight) {
+    /**
+     * Draws the entries for a screen of this size and returns where each one was drawn.
+     *
+     * @param taken the keys of entries another mod shows instead; they are left out as if they did not exist
+     */
+    List<Hit> draw(Minecraft mc, int screenWidth, int screenHeight, Set<String> taken) {
         List<Hit> hits = new ArrayList<>();
         if (!settings.hudEnabled) {
             return hits;
         }
         List<ClientStore.Shown> all = store.shown();
+        all.removeIf(s -> taken.contains(s.entry.key));
         all.addAll(potions.shown(mc));
         List<HudGroups.Group> groups = HudGroups.groups(all, settings.maxEntries, settings.separateDebuffs);
         if (groups.isEmpty()) {

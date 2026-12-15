@@ -79,6 +79,27 @@ public final class MarkLimits {
         return age + duration;
     }
 
+    /** The timer total of a new mark. */
+    public static int timerTotal(int duration) {
+        return duration < 1 ? TimerTotals.UNKNOWN : duration;
+    }
+
+    /**
+     * The timer total after {@link #refresh}.
+     *
+     * @param newEnd the end age that the refresh gave
+     * @param total  the total before it
+     */
+    public static int refreshedTotal(MarkDefinition definition, long age, long newEnd, int total, int duration) {
+        if (definition.refresh() == RefreshRule.PRESERVE) {
+            return total;
+        }
+        if (newEnd == NO_END) {
+            return TimerTotals.UNKNOWN;
+        }
+        return definition.refresh() == RefreshRule.EXTEND ? TimerTotals.extended(total, newEnd - age) : duration;
+    }
+
     /** Remaining active ticks, or {@code -1} for a mark that never expires. */
     public static int remaining(long age, long endAge) {
         if (endAge == NO_END) {

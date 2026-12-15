@@ -1,8 +1,10 @@
 package com.mahghuuuls.statusworks.core.mark;
 
+import com.mahghuuuls.statusworks.api.definition.MarkDefinition;
 import com.mahghuuuls.statusworks.api.definition.MarkSide;
 import com.mahghuuuls.statusworks.core.contribution.ContributionValues;
 import com.mahghuuuls.statusworks.core.rule.MarkLimits;
+import com.mahghuuuls.statusworks.core.rule.TimerTotals;
 import net.minecraft.entity.EntityLivingBase;
 
 import javax.annotation.Nullable;
@@ -22,6 +24,8 @@ final class MarkRecord {
     final long order;
     long age;
     long endAge = MarkLimits.NO_END;
+    /** The full length of the timer, or {@link TimerTotals#UNKNOWN}. */
+    int timerTotal = TimerTotals.UNKNOWN;
     int inactiveTicks;
     boolean active;
     String sourceName;
@@ -50,6 +54,18 @@ final class MarkRecord {
         this.order = order;
         this.sourceName = sourceName;
         this.targetName = targetName;
+    }
+
+    /** Starts the timer of a new mark; a duration below 1 gives none. */
+    void startTimer(int duration) {
+        endAge = MarkLimits.endAge(age, duration);
+        timerTotal = MarkLimits.timerTotal(duration);
+    }
+
+    /** Changes the timer as its definition says when the source marks the target again. */
+    void refreshTimer(MarkDefinition definition, int duration) {
+        endAge = MarkLimits.refresh(definition, age, endAge, duration);
+        timerTotal = MarkLimits.refreshedTotal(definition, age, endAge, timerTotal, duration);
     }
 
     /** The contribution keys of one side's {@code count} contributions on this mark. */

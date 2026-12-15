@@ -38,7 +38,7 @@ public final class PoolMath {
             state.amount = clamp(definition.startAmount(), state.capacity);
         }
         if (definition.lifetime() >= 1) {
-            state.lifetimeEnd = definition.lifetime();
+            setLifetime(state, definition.lifetime());
         }
         if (definition.progression() == Progression.TO_TARGET) {
             state.deadline = definition.targetDuration();
@@ -87,11 +87,17 @@ public final class PoolMath {
 
     public static void setLifetime(PoolState state, int ticks) {
         state.lifetimeEnd = state.age + ticks;
+        state.lifetimeTotal = ticks;
     }
 
     /** Extends the lifetime; with none, starts one of that length. */
     public static void extendLifetime(PoolState state, int ticks) {
-        state.lifetimeEnd = (state.lifetimeEnd < 0 ? state.age : state.lifetimeEnd) + ticks;
+        if (state.lifetimeEnd < 0) {
+            setLifetime(state, ticks);
+            return;
+        }
+        state.lifetimeEnd += ticks;
+        state.lifetimeTotal = TimerTotals.extended(state.lifetimeTotal, state.lifetimeEnd - state.age);
     }
 
     public static void setPaused(PoolState state, boolean paused) {

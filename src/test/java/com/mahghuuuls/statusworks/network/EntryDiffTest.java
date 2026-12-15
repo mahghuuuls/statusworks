@@ -52,6 +52,22 @@ class EntryDiffTest {
         }
     }
 
+    private static HudEntry timed(int remaining, int total) {
+        return new HudEntry("c", 3, HudEntry.OWN, 0, 0, 0, remaining, total, true, null,
+                Collections.<HudEntry.Group>emptyList());
+    }
+
+    @Test
+    void aTotalIsSentWhenItChangesAndNotWhileItsTimerRuns() {
+        EntryDiff diff = new EntryDiff();
+        diff.update(of(timed(400, 400)), 0);
+        for (long t = 1; t <= 300; t++) {
+            assertTrue(diff.update(of(timed((int) (400 - t), 400)), t).isEmpty(), "tick " + t);
+        }
+        // Restarted with exactly the time that was left: only the total tells.
+        assertEquals(1, diff.update(of(timed(99, 99)), 301).changed.size());
+    }
+
     @Test
     void aRefreshACountChangeAndARemovalAreSent() {
         EntryDiff diff = new EntryDiff();

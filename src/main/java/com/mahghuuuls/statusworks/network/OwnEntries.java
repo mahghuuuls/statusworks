@@ -56,7 +56,8 @@ public final class OwnEntries {
                 }
             }
             put(out, new HudEntry(key(row), row.index, HudEntry.OWN, slot.state.total(), 0, 0,
-                    StatusRules.remaining(def, slot.state, null), running, null, groups));
+                    StatusRules.remaining(def, slot.state, null), StatusRules.timerTotal(def, slot.state), running,
+                    null, groups));
         }
         for (EntityState.PoolSlot slot : state.pools()) {
             HudDefinition row = table.pool(slot.id);
@@ -64,7 +65,8 @@ public final class OwnEntries {
                 continue;
             }
             put(out, new HudEntry(key(row), row.index, HudEntry.OWN, 0, round(slot.state.amount(), row.decimals),
-                    slot.state.capacity(), PoolMath.remainingLifetime(slot.state), running, null,
+                    slot.state.capacity(), PoolMath.remainingLifetime(slot.state), slot.state.lifetimeTotal(),
+                    running, null,
                     Collections.<HudEntry.Group>emptyList()));
         }
         for (MarkView m : marks) {
@@ -74,7 +76,7 @@ public final class OwnEntries {
             }
             byte side = m.asSource ? HudEntry.MARK_SOURCE : HudEntry.MARK_TARGET;
             put(out, new HudEntry(key(row) + (m.asSource ? "s:" : "t:") + m.other, row.index, side, 0, 0, 0,
-                    m.remaining, m.active, m.otherName, Collections.<HudEntry.Group>emptyList()));
+                    m.remaining, m.timerTotal, m.active, m.otherName, Collections.<HudEntry.Group>emptyList()));
         }
         for (EntityState.CooldownSlot slot : state.cooldowns()) {
             HudDefinition row = table.cooldown(slot.id);
@@ -82,7 +84,7 @@ public final class OwnEntries {
                 continue;
             }
             put(out, new HudEntry(key(row), row.index, HudEntry.OWN, 0, 0, 0, CooldownRules.remaining(slot.state),
-                    running, null, Collections.<HudEntry.Group>emptyList()));
+                    slot.state.timerTotal(), running, null, Collections.<HudEntry.Group>emptyList()));
         }
         return out;
     }

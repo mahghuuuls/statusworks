@@ -79,7 +79,7 @@ class OwnEntriesTest {
         EntityState state = new EntityState();
         StatusRules.apply(hidden, status(state, hidden), StatusRules.NO_SOURCE, 1, 200);
         Map<String, HudEntry> entries = OwnEntries.build(table, registry, state,
-                Collections.singletonList(new MarkView("t:neither", true, ZOMBIE, "Zombie", -1, true)), false, id -> "x");
+                Collections.singletonList(new MarkView("t:neither", true, ZOMBIE, "Zombie", -1, -1, true)), false, id -> "x");
         assertTrue(entries.isEmpty(), "nothing of a hidden definition is built, so nothing can be sent");
     }
 
@@ -111,6 +111,7 @@ class OwnEntriesTest {
         HudEntry e = entries.values().iterator().next();
         assertEquals(5, e.count);
         assertEquals(80, e.remaining, "4 seconds, the soonest");
+        assertEquals(80, e.timerTotal, "of that same timer");
         assertEquals(2, e.groups.size());
         assertEquals("Alex", e.groups.get(0).source);
         assertEquals(200, e.groups.get(0).remaining);
@@ -126,9 +127,9 @@ class OwnEntriesTest {
         state.putCooldown("t:dash", registry.cooldown("t:dash").order(), CooldownRules.start(60));
         StatusRules.apply(none, status(state, none), StatusRules.NO_SOURCE, 1, 0);
         List<MarkView> marks = new ArrayList<>();
-        marks.add(new MarkView("t:hunt", true, ZOMBIE, "Zombie", 300, true));
-        marks.add(new MarkView("t:hunt", false, A, "Alex", 300, true));
-        marks.add(new MarkView("t:both", false, B, "Bo", -1, false));
+        marks.add(new MarkView("t:hunt", true, ZOMBIE, "Zombie", 300, 500, true));
+        marks.add(new MarkView("t:hunt", false, A, "Alex", 300, 500, true));
+        marks.add(new MarkView("t:both", false, B, "Bo", -1, -1, false));
         Map<String, HudEntry> entries = OwnEntries.build(PresentationTable.build(registry), registry, state, marks,
                 false, id -> "x");
         HudEntry poolEntry = find(entries, "t:pool");
@@ -136,6 +137,9 @@ class OwnEntriesTest {
         assertEquals(50, poolEntry.capacity, 1e-9);
         assertEquals(-1, poolEntry.remaining, "no lifetime");
         assertEquals(60, find(entries, "t:dash").remaining);
+        assertEquals(60, find(entries, "t:dash").timerTotal);
+        assertEquals(-1, poolEntry.timerTotal);
+        assertEquals(-1, find(entries, "t:none").timerTotal);
         assertEquals(-1, find(entries, "t:none").remaining, "a status without a timer shows none");
         int hunts = 0;
         for (HudEntry e : entries.values()) {
@@ -143,6 +147,7 @@ class OwnEntriesTest {
                 hunts++;
                 assertEquals(HudEntry.MARK_SOURCE, e.side, "the target side of hunt is not shown");
                 assertEquals("Zombie", e.other);
+                assertEquals(500, e.timerTotal);
             }
         }
         assertEquals(1, hunts);
@@ -177,7 +182,7 @@ class OwnEntriesTest {
         assertEquals(1, back.rows.get(table.rows().indexOf(table.pool("t:pool"))).decimals);
 
         List<HudEntry> changed = new ArrayList<>();
-        changed.add(new HudEntry("3|s:x", 3, HudEntry.MARK_SOURCE, 0, 0, 0, 120, false, "Zombie",
+        changed.add(new HudEntry("3|s:x", 3, HudEntry.MARK_SOURCE, 0, 0, 0, 120, 300, false, "Zombie",
                 Collections.<HudEntry.Group>emptyList()));
         changed.add(new HudEntry("2|", 2, HudEntry.OWN, 5, 0, 0, 80, true, null,
                 Collections.singletonList(new HudEntry.Group("Alex", 2, 200))));
@@ -188,6 +193,9 @@ class OwnEntriesTest {
         assertTrue(e.snapshot);
         assertEquals("Zombie", e.changed.get(0).other);
         assertFalse(e.changed.get(0).active);
+        assertEquals(120, e.changed.get(0).remaining);
+        assertEquals(300, e.changed.get(0).timerTotal);
+        assertEquals(-1, e.changed.get(1).timerTotal);
         assertEquals("Alex", e.changed.get(1).groups.get(0).source);
         assertEquals("9|", e.removed.get(0));
     }

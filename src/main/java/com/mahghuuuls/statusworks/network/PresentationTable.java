@@ -2,6 +2,7 @@ package com.mahghuuuls.statusworks.network;
 
 import com.mahghuuuls.statusworks.api.definition.CooldownDefinition;
 import com.mahghuuuls.statusworks.api.definition.MarkDefinition;
+import com.mahghuuuls.statusworks.api.definition.Ownership;
 import com.mahghuuuls.statusworks.api.definition.ParticleAudience;
 import com.mahghuuuls.statusworks.api.definition.Particles;
 import com.mahghuuuls.statusworks.api.definition.PoolDefinition;
@@ -36,29 +37,30 @@ public final class PresentationTable {
         PresentationTable t = new PresentationTable();
         for (DefinitionRegistry.Entry e : registry.statuses()) {
             StatusDefinition d = e.definition();
-            t.add(t.statuses, d.id(), HudDefinition.STATUS, d.presentation(), d.limit(), d.expiration().text());
+            t.add(t.statuses, d.id(), HudDefinition.STATUS, d.presentation(), d.limit(), d.expiration().text(),
+                    d.ownership() == Ownership.PER_SOURCE);
         }
         for (DefinitionRegistry.PoolEntry e : registry.pools()) {
             PoolDefinition d = e.definition();
-            t.add(t.pools, d.id(), HudDefinition.POOL, d.presentation(), 1, "lifetime");
+            t.add(t.pools, d.id(), HudDefinition.POOL, d.presentation(), 1, "lifetime", false);
         }
         for (DefinitionRegistry.MarkEntry e : registry.marks()) {
             MarkDefinition d = e.definition();
             Presentation p = d.presentation();
             if (p.markOnSource() || p.markOnTarget() || p.particles() != null) {
-                t.add(t.marks, d.id(), HudDefinition.MARK, p, 1, "mark");
+                t.add(t.marks, d.id(), HudDefinition.MARK, p, 1, "mark", false);
                 t.markPresentations.put(d.id(), p);
             }
         }
         for (DefinitionRegistry.CooldownEntry e : registry.cooldowns()) {
             CooldownDefinition d = e.definition();
-            t.add(t.cooldowns, d.id(), HudDefinition.COOLDOWN, d.presentation(), 1, "cooldown");
+            t.add(t.cooldowns, d.id(), HudDefinition.COOLDOWN, d.presentation(), 1, "cooldown", false);
         }
         return t;
     }
 
     private void add(Map<String, HudDefinition> byId, String id, byte kind, Presentation p, int limit,
-                     String timerMode) {
+                     String timerMode, boolean perSource) {
         if (p.hidden()) {
             return;
         }
@@ -70,7 +72,8 @@ public final class PresentationTable {
                 p.showAmount(), p.showTime(), p.decimals(), p.priority(), limit, timerMode,
                 particles == null ? null : particles.type(), particles == null ? -1 : particles.color(),
                 particles == null ? 0 : (float) particles.perSecond(), particles != null && particles.longDistance(),
-                p.harmful(), p.markHarmfulOnTarget());
+                p.harmful(), p.markHarmfulOnTarget(), kind == HudDefinition.MARK && p.markOnSource(),
+                kind == HudDefinition.MARK && p.markOnTarget(), perSource);
         rows.add(row);
         byId.put(id, row);
         if (particles != null) {

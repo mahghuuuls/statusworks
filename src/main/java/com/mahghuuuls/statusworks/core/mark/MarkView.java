@@ -12,14 +12,18 @@ public final class MarkView {
     public final String otherName;
     /** Remaining active ticks, or -1 for a mark without a duration. */
     public final int remaining;
+    /** The full length of the timer, or -1 when there is none or it is not known. */
+    public final int timerTotal;
     public final boolean active;
 
-    public MarkView(String id, boolean asSource, UUID other, String otherName, int remaining, boolean active) {
+    public MarkView(String id, boolean asSource, UUID other, String otherName, int remaining, int timerTotal,
+                    boolean active) {
         this.id = id;
         this.asSource = asSource;
         this.other = other;
         this.otherName = otherName;
         this.remaining = remaining;
+        this.timerTotal = timerTotal;
         this.active = active;
     }
 }

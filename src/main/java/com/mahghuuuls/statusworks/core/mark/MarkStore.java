@@ -504,7 +504,7 @@ public final class MarkStore implements MarkService, MarkContributions {
             switch (MarkLimits.decide(def, existing != null, held.size())) {
                 case REFRESH: {
                     String before = describeChange(existing);
-                    existing.endAge = MarkLimits.refresh(def, existing.age, existing.endAge, duration);
+                    existing.refreshTimer(def, duration);
                     logChange(existing, before, describeChange(existing), resolved, null);
                     result[0] = MarkResult.refreshed();
                     break;
@@ -533,7 +533,7 @@ public final class MarkStore implements MarkService, MarkContributions {
                         int duration, String cause) {
         MarkRecord r = new MarkRecord(def.id(), s.getUniqueID(), t.getUniqueID(), records.takeOrder(), s.getName(),
                 t.getName());
-        r.endAge = MarkLimits.endAge(0, duration);
+        r.startTimer(duration);
         r.sourceEntity = s;
         r.targetEntity = t;
         r.lastSourceTicks = s.ticksExisted;
@@ -722,10 +722,12 @@ public final class MarkStore implements MarkService, MarkContributions {
             return out;
         }
         for (MarkRecord r : records.asSource(entity)) {
-            out.add(new MarkView(r.id, true, r.target, r.targetName, MarkLimits.remaining(r.age, r.endAge), r.active));
+            out.add(new MarkView(r.id, true, r.target, r.targetName, MarkLimits.remaining(r.age, r.endAge),
+                    r.timerTotal, r.active));
         }
         for (MarkRecord r : records.asTarget(entity)) {
-            out.add(new MarkView(r.id, false, r.source, r.sourceName, MarkLimits.remaining(r.age, r.endAge), r.active));
+            out.add(new MarkView(r.id, false, r.source, r.sourceName, MarkLimits.remaining(r.age, r.endAge),
+                    r.timerTotal, r.active));
         }
         return out;
     }

@@ -15,6 +15,8 @@ public final class PoolState {
     long age;
     /** Age at which the lifetime ends, or -1 when there is none. */
     long lifetimeEnd = -1;
+    /** The full length of the lifetime, or {@link TimerTotals#UNKNOWN}. */
+    int lifetimeTotal = TimerTotals.UNKNOWN;
     boolean paused;
     long progressAge;
     /** Progress age of the {@code to_target} deadline, or -1 when there is none. */
@@ -42,6 +44,10 @@ public final class PoolState {
         return lifetimeEnd;
     }
 
+    public int lifetimeTotal() {
+        return lifetimeTotal;
+    }
+
     public boolean paused() {
         return paused;
     }
@@ -60,12 +66,14 @@ public final class PoolState {
 
     /** Restores saved data; used by the save format only. */
     public void restore(double amount, double capacity, boolean capacitySet, long age, long lifetimeEnd,
-                        boolean paused, long progressAge, long deadline, boolean targetDone) {
+                        int lifetimeTotal, boolean paused, long progressAge, long deadline,
+                        boolean targetDone) {
         this.amount = amount;
         this.capacity = capacity;
         this.capacitySet = capacitySet;
         this.age = age;
         this.lifetimeEnd = lifetimeEnd;
+        this.lifetimeTotal = TimerTotals.restored(lifetimeTotal, age, lifetimeEnd);
         this.paused = paused;
         this.progressAge = progressAge;
         this.deadline = deadline;

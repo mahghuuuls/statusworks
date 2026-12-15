@@ -274,14 +274,14 @@ class PoolMathTest {
     void fitTakesAChangedDefinitionCapacityUnlessAnOperationSetIt() {
         PoolDefinition lowered = pool().capacity(50).build();
         PoolState saved = new PoolState();
-        saved.restore(80, 100, false, 0, -1, false, 0, -1, false);
+        saved.restore(80, 100, false, 0, -1, -1, false, 0, -1, false);
         assertTrue(PoolMath.fit(lowered, saved));
         assertEquals(50, saved.capacity(), EPS);
         assertEquals(50, saved.amount(), EPS);
         assertFalse(PoolMath.fit(lowered, saved));
 
         PoolState operationSet = new PoolState();
-        operationSet.restore(80, 100, true, 0, -1, false, 0, -1, false);
+        operationSet.restore(80, 100, true, 0, -1, -1, false, 0, -1, false);
         assertFalse(PoolMath.fit(lowered, operationSet));
         assertEquals(100, operationSet.capacity(), EPS);
     }
@@ -290,19 +290,19 @@ class PoolMathTest {
     void fitClampsAndAddsAMissingDeadline() {
         PoolDefinition plain = pool().build();
         PoolState s = new PoolState();
-        s.restore(15, 10, false, 40, -1, false, 40, -1, false);
+        s.restore(15, 10, false, 40, -1, -1, false, 40, -1, false);
         assertTrue(PoolMath.fit(plain, s));
         assertEquals(10, s.amount(), EPS);
         assertFalse(PoolMath.fit(plain, s), "fits only once");
 
         PoolDefinition target = pool().capacity(20).toTarget(0, 100).build();
         PoolState t = new PoolState();
-        t.restore(10, 20, false, 40, -1, false, 40, -1, false);
+        t.restore(10, 20, false, 40, -1, -1, false, 40, -1, false);
         assertTrue(PoolMath.fit(target, t));
         assertEquals(100, PoolMath.remainingToDeadline(target, t));
 
         PoolState bad = new PoolState();
-        bad.restore(3, 0, false, 0, -1, false, 0, -1, false);
+        bad.restore(3, 0, false, 0, -1, -1, false, 0, -1, false);
         assertTrue(PoolMath.fit(plain, bad));
         assertEquals(10, bad.capacity(), EPS);
     }

@@ -1,6 +1,7 @@
 package com.mahghuuuls.statusworks.client;
 
 import com.mahghuuuls.statusworks.api.client.ClientEntry;
+import com.mahghuuuls.statusworks.api.client.EntryRef;
 import com.mahghuuuls.statusworks.api.client.StatusworksClientView;
 import com.mahghuuuls.statusworks.network.HudDefinition;
 
@@ -44,16 +45,17 @@ final class ClientStatusworksView implements StatusworksClientView {
         return Collections.unmodifiableList(out);
     }
 
-    private static String kind(byte kind) {
+    /** The kind as the API names it. */
+    static String kind(byte kind) {
         switch (kind) {
             case HudDefinition.STATUS:
-                return "status";
+                return EntryRef.STATUS;
             case HudDefinition.POOL:
-                return "pool";
+                return EntryRef.POOL;
             case HudDefinition.MARK:
-                return "mark";
+                return EntryRef.MARK;
             default:
-                return "cooldown";
+                return EntryRef.COOLDOWN;
         }
     }
 }
