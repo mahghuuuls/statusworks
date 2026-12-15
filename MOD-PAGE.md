@@ -81,6 +81,7 @@ The Java API in `com.mahghuuuls.statusworks.api` gives your mod the same four ki
 - Get callbacks as lambdas when state changes.
 - Take a status snapshot on the server: every status on a living entity that its author did not hide, with its name, icon, stacks, remaining time and per-source groups. Your mod sends it to the players who should see it, to show statuses your own way.
 - Read the player's visible entries on the client to draw your own visuals.
+- Show entries on your own HUD, for example as bars, in place of the Statusworks HUD. The player picks the entries in your mod, and the Statusworks HUD leaves them out while your mod shows them. The inventory view does not change.
 - Add your own lines to the Statusworks HUD tooltip of the player's own potion effects, such as a value your mod computes from the effect's level.
 
 Guide: [Using Statusworks from a Java mod](https://github.com/mahghuuuls/statusworks/blob/main/docs/java-api.md). Example: [JavaExample.java](https://github.com/mahghuuuls/statusworks/blob/main/examples/JavaExample.java).

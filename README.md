@@ -10,7 +10,7 @@ Statusworks is a Minecraft 1.12.2 Forge library that tracks custom state on play
 
 ## Identity and install sides
 
-- Mod id `statusworks`, version `1.5.0`, root package `com.mahghuuuls.statusworks`.
+- Mod id `statusworks`, version `1.6.0`, root package `com.mahghuuuls.statusworks`.
 - Required on the server and on every client. The server owns all state; clients only draw the HUD and particles they are sent.
 - Optional dependency: CraftTweaker, declared as `after:crafttweaker@[4.1.20,)`. Without it, everything except scripts works.
 - Built and tested for Forge 14.23.5 and Cleanroom.
@@ -36,8 +36,9 @@ Statusworks is a Minecraft 1.12.2 Forge library that tracks custom state on play
 - A contribution type that implements `ContributionGroupType` also gets group signals: an invalidation before its values on an entity change and a settled signal with the complete values after; `contributions().group(entity, typeId)` says whether those values are current.
 - `statuses().snapshot(entity)` returns a read-only status snapshot: every status on one living entity that its author did not hide, with its name, icon, display flags, count, remaining time and per-source groups, for a mod that shows statuses its own way. Server only; it sends nothing.
 - `api.client.StatusworksClient` gives client-side code a read-only view of the entries the client was sent, and `registerPotionDetailProvider(provider)` adds detail lines to the HUD tooltip of the player's own potion effects (client only; safe to call from common code).
+- `StatusworksClient.playerEntries()` gives another HUD mod the local player's own statuses, pools, marks and cooldowns with their limits and timer lengths, and lets it show selected ones in place of the Statusworks HUD, one frame at a time (client only).
 
-[`examples/JavaExample.java`](examples/JavaExample.java) registers a stacking status with a callback. The [Java guide](docs/java-api.md) covers registration, the services, the status snapshot, callbacks, custom contribution types with group signals, the client view, and potion detail lines.
+[`examples/JavaExample.java`](examples/JavaExample.java) registers a stacking status with a callback. The [Java guide](docs/java-api.md) covers registration, the services, the status snapshot, callbacks, custom contribution types with group signals, the client view, player entries for another HUD mod, and potion detail lines.
 
 ## CraftTweaker
 

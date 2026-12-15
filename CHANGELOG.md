@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-15
+
+Client and server must run the same Statusworks version: update both to 1.6.0.
+
+### Added
+
+- For Java mod authors: player entries for another HUD mod. On the client, `StatusworksClient.playerEntries()` lists the statuses, pools, marks and cooldowns the player may select, says which ones the player has now, and gives their values. A mod can take selected entries over for one frame at a time: it shows them, and the Statusworks HUD leaves them out. The inventory view does not change, and without such a mod the HUD looks as before. Entries hidden by their author are not included. A mod that uses it should declare `required-after:statusworks@[1.6.0,)`, or `after:statusworks@[1.6.0,)` when Statusworks is optional for it (see the [Java guide](docs/java-api.md#player-entries-for-another-hud-mod)).
+- The full length of a running timer is now kept beside the remaining time and given to such a mod, for example to draw how much of a cooldown is left. It is not known for a status with `independent` expiration.
+
+### Compatibility
+
+- Worlds saved by 1.5.0 load as before. The full length of a timer saved by 1.5.0 or older is unknown until that timer starts again; its remaining time is kept.
+
 ## [1.5.0] - 2026-12-02
 
 Client and server must run the same Statusworks version: update both to 1.5.0.
