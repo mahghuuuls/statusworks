@@ -124,7 +124,7 @@ Added in 1.6.0, for a mod with a HUD of its own, such as one that draws bars. On
 
 ### Taking entries over
 
-A takeover lasts one frame. In every frame, ask for the definitions the player selected, then draw what you get:
+A takeover lasts one frame. In every frame, ask for the definitions that the player or the pack creator picked in your mod, then draw what you get:
 
 ```java
 public final class StatusworksBars {
@@ -185,7 +185,7 @@ public final class StatusworksBars {
 
 `definitions()` lists every definition that can appear on this player's HUD, also without an instance now, so you can offer a list to pick from. Each `EntryDefinition` has `ref()`, `name()` and `nameIsKey()`, `iconItem()` and `iconMeta()` or `iconTexture()` (either may be null), `harmful()` and `harmfulOnTarget()` (for a mark, the source's and the target's side), `showCount()`, `showAmount()` and `showTime()` (what the author lets a display show), and `hiddenByPlayer()` (the player hid it on the Statusworks HUD; you can take it over all the same).
 
-`EntryRef` is the kind (`status`, `pool`, `mark` or `cooldown`) and the id together, because one id can exist in two kinds. **It is the only part to save in a configuration:** write `kind()` and `id()`, and read them back with `EntryRef.of(kind, id)`. That accepts any text, so you can read a saved selection before the player joins a world.
+`EntryRef` is the kind (`status`, `pool`, `mark` or `cooldown`) and the id together, because one id can exist in two kinds. **It is the only part to save in a configuration:** write `kind()` and `id()`, and read them back with `EntryRef.of(kind, id)`. That accepts any text, so you can read a saved selection before the player joins a world. A pack can also ship a selection in your mod's configuration file.
 
 `state(ref)` gives one of four answers:
 
