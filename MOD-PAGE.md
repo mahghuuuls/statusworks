@@ -23,6 +23,7 @@ None of these come with Statusworks. They are examples of what a pack's scripts 
 - In the inventory, pointing at an entry explains it: what it does, its exact time, who it came from, and whether it is harmful.
 - Some entries show particles on mobs and players; the pack decides who sees them.
 - `config/statusworks-client.cfg` lets you move the HUD to any of nine screen positions, change its size and layout direction, show a named list instead of the icon grid, hide single entries, turn off particles, show buffs and debuffs as one group, turn off the red borders, the potion frames or the potion descriptions, or keep vanilla's potion display. These settings only change what you see.
+- With [Just Some Bars](https://www.curseforge.com/minecraft/mc-mods/just-some-bars) installed, you or the pack creator can choose statuses, pools, marks or cooldowns to show on its HUD, for example as bars, instead of on the Statusworks HUD. Type `/jsb statusworks` to choose them.
 
 ## Potion Effect Tooltips
 
