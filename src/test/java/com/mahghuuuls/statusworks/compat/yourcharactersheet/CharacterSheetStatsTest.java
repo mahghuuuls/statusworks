@@ -145,6 +145,7 @@ class CharacterSheetStatsTest {
         StatDefinition time = stats.get(1);
         assertEquals(StatText.translated("statusworks.sheet.time", "%s Time",
                 StatText.translated("p.shield", "p.shield")), time.name());
+        assertEquals("statusworks.sheet.time_left.text", time.description().key());
         assertNull(time.category());
         assertEquals(StatVisibility.APPLICABLE, time.visibility());
         StatDefinition plain = stats.get(2);
