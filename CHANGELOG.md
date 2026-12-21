@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.7.0] - Unreleased
+
+Client and server must run the same Statusworks version: update both to 1.7.0.
+
+### Added
+
+- Statuses, pools and cooldowns on Your Character Sheet, when that mod (1.0.0 or newer) is installed. Each one has a row while the player has it: the stack count, the pool's amount and capacity, or the time left. Pointing at a count or an amount shows the time left, if there is a timer. Entries hidden by their author are not there, and marks are not included.
+- For modpack creators: stat IDs to place these rows in the sheet's layout, such as `statusworks:pool/mypack:shield`, and separate time stats, such as `statusworks:pool_time/mypack:shield` (see the [scripting guide](docs/crafttweaker.md#your-character-sheet)).
+
+### Compatibility
+
+- Scripts and worlds from 1.6.0 work as before, with or without Your Character Sheet.
+
 ## [1.6.0] - 2026-12-15
 
 Client and server must run the same Statusworks version: update both to 1.6.0.

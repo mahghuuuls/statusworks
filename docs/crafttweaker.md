@@ -228,7 +228,7 @@ The context depends on the kind:
 `Presentation.create()` and then any of:
 
 - `name(text)` or `nameKey(langKey)`, `description(text)` or `descriptionKey(langKey)`.
-- `iconItem(itemId, meta)` or `iconTexture(resourceLocation)`.
+- `iconItem(itemId, meta)` or `iconTexture(resourceLocation)`, with the full path, such as `mypack:textures/gui/rage.png`.
 - `showCount(bool)`, `showAmount(bool)`, `showTime(bool)`, `decimals(n)` (for pool amounts), `priority(n)` (lower first on the HUD; buffs and debuffs are separate groups by default, so priority orders entries inside each group).
 - `hidden()`: never on any HUD; players cannot reveal it.
 - `markHud(onSource, onTarget)`: for marks.
@@ -255,6 +255,57 @@ This needs no script. With the inventory open, pointing at one of your potion ef
 - `description.` with the effect's name key, for example `description.effect.moveSpeed`: every mod that reads that key, such as Potion Descriptions. Statusworks uses it when the first key is missing.
 - An empty text shows no description. Without either key, a vanilla effect shows Statusworks' own text and a modded effect shows none. Texts are formatted by the game: write `%%` for a percent sign.
 - Statusworks adds nothing to potion item tooltips. Players can turn descriptions off with `potionDescriptions` in `config/statusworks-client.cfg`.
+
+## Your Character Sheet
+
+This needs no script. With Your Character Sheet 1.0.0 or newer on the server and the clients, your statuses, pools and cooldowns are stats on its sheet, with the name, description and icon from `Presentation` (without a name, the part of the id after the colon). The HUD does not change.
+
+In the sheet's normal layout, each one has a row in the category `status` while the player has it. To choose the place yourself, name the stat ID in `config/yourcharactersheet/layout.json` (on a server, the server's file; players get the layout from it):
+
+| Stat ID | What the row shows |
+| --- | --- |
+| `statusworks:status/<id>` | The stack count. With limit 1 (the default) or `showCount(false)`: the time left, or "Active" without a timer. |
+| `statusworks:pool/<id>` | The amount and the capacity, such as `64 / 100`. With `showAmount(false)`: the time left, or "Active" without a lifetime. |
+| `statusworks:cooldown/<id>` | The time left. |
+| `statusworks:status_time/<id>` | Only the time left of a status that has a timer. |
+| `statusworks:pool_time/<id>` | Only the time left of a pool that has a lifetime. |
+
+`<id>` is the full id of your definition, so the pool `mypack:shield` is `statusworks:pool/mypack:shield`. The file starts as a copy of the normal layout, which already has the category `status` in the tab `general`. In your file, add only the `stats` list to that category. The example below is a complete file: used as it is, it takes the other tabs and rows, such as Maximum Health, off the sheet. It puts a shield, its time and a dash cooldown in one category:
+
+```json
+{
+  "tabs": [
+    {
+      "id": "general",
+      "name": "General",
+      "icon": "minecraft:shield",
+      "categories": [
+        {
+          "id": "status",
+          "name": "Status",
+          "stats": [
+            {
+              "stat": "statusworks:pool/mypack:shield",
+              "visibility": "always"
+            },
+            "statusworks:pool_time/mypack:shield",
+            "statusworks:cooldown/mypack:dash"
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- The sheet chooses its rows when it opens or the tab changes: an entry has a row if the player has it then, or if it is a favorite. With `"visibility": "always"` the row is always there, and shows a dash while the player does not have the entry.
+- Entries that your layout does not name still show in the category `status`, after the ones you placed there, or in a tab with the ID `other` if your layout has no such category. To take one off the sheet but keep it on the HUD, name it with `"visibility": "hidden"`.
+- The two time stats are on the sheet only when your layout names them. A row with a count or an amount already shows the time when the player points at it.
+- For a `gradual` or `independent` status, the time shown is the time until the next stack ends. For a `per_source` status, the count is the total of all sources, and the time is the soonest of their timers.
+- With `showTime(false)`, no time is on the sheet, and the time stat does not exist. A row without a count or an amount then shows "Active".
+- `hidden()` keeps an entry off the HUD, the sheet and the sheet's diagnostics list. Marks and potion effects are not offered.
+- A player's own HUD settings, such as `hiddenEntries`, do not change the sheet.
+- `/charactersheet diagnostics` lists the stat IDs with your values. `/charactersheet reload` reads your layout again. Both need operator rights, or cheats in single player.
 
 ## Testing your scripts
 

@@ -24,6 +24,7 @@ None of these come with Statusworks. They are examples of what a pack's scripts 
 - Some entries show particles on mobs and players; the pack decides who sees them.
 - `config/statusworks-client.cfg` lets you move the HUD to any of nine screen positions, change its size and layout direction, show a named list instead of the icon grid, hide single entries, turn off particles, show buffs and debuffs as one group, turn off the red borders, the potion frames or the potion descriptions, or keep vanilla's potion display. These settings only change what you see.
 - With [Just Some Bars](https://www.curseforge.com/minecraft/mc-mods/just-some-bars) installed, you or the pack creator can choose statuses, pools, marks or cooldowns to show on its HUD, for example as bars, instead of on the Statusworks HUD. Type `/jsb statusworks` to choose them.
+- With Your Character Sheet, a mod that shows your stats on one screen, your active statuses, pools and cooldowns are on that screen too. Pointing at a stack count or a pool amount there shows the time left, if it has a timer.
 
 ## Potion Effect Tooltips
 
@@ -66,6 +67,7 @@ events.onEntityLivingHurt(function(event as EntityLivingHurtEvent) {
 - They can add attribute bonuses, such as attack damage, max health, speed, or armor, that follow the stacks or the pool's fill. Attributes that other mods add to players or to all mobs work too, such as [Potion Core](https://www.curseforge.com/minecraft/mc-mods/potion-core)'s jump height and step height.
 - `.harmful()` makes an entry a debuff: it shows in the debuff group with a red border. By default a mark is a buff for the hunter and a debuff for the hunted.
 - Callbacks run when state is applied, changes, fills, empties, ends, or at an interval.
+- With Your Character Sheet installed, statuses, pools and cooldowns appear on its sheet by themselves. You can also place each one by its ID, such as `statusworks:pool/mypack:shield`. Entries that you mark `hidden()` are never there. The [guide](https://github.com/mahghuuuls/statusworks/blob/main/docs/crafttweaker.md#your-character-sheet) lists the IDs.
 - `/statusworks` (operators only) inspects and changes state on any entity, lists every definition and its script file, and logs each change for testing.
 - Use the default script loader; scripts under `#loader preinit` are not supported.
 - Server settings in `config/statusworks.cfg`: strict startup (the game stops at startup when a definition is invalid, instead of disabling it) and the diagnostic log. The [README](https://github.com/mahghuuuls/statusworks#configuration) lists every server and client setting.

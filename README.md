@@ -10,9 +10,10 @@ Statusworks is a Minecraft 1.12.2 Forge library that tracks custom state on play
 
 ## Identity and install sides
 
-- Mod id `statusworks`, version `1.6.0`, root package `com.mahghuuuls.statusworks`.
+- Mod id `statusworks`, version `1.7.0`, root package `com.mahghuuuls.statusworks`.
 - Required on the server and on every client. The server owns all state; clients only draw the HUD and particles they are sent.
 - Optional dependency: CraftTweaker, declared as `after:crafttweaker@[4.1.20,)`. Without it, everything except scripts works.
+- Optional dependency: Your Character Sheet, declared as `after:yourcharactersheet@[1.0.0,)`. With it, statuses, pools and cooldowns are stats on its sheet.
 - Built and tested for Forge 14.23.5 and Cleanroom.
 
 ## Concepts
@@ -43,6 +44,10 @@ Statusworks is a Minecraft 1.12.2 Forge library that tracks custom state on play
 ## CraftTweaker
 
 Scripts use `mods.statusworks.Statuses`, `Pools`, `Marks`, `Cooldowns`, `Contributions`, and `Presentation`. Builders take the same options as the Java API, with modes as lowercase text; an unknown text makes that one definition invalid and the log names its script file. Callbacks are functions. Use the default loader: scripts under `#loader preinit` are not supported. A syntax error in one script file stops CraftTweaker from running the files loaded after it. The [scripting guide](docs/crafttweaker.md) lists every class, method, and option, with examples; see also [`examples/README.md`](examples/README.md).
+
+## Your Character Sheet
+
+With Your Character Sheet 1.0.0 or newer on the server and the clients, a player's active statuses, pools and cooldowns show in the sheet's category `status`. A modpack can place each one by its stat ID, such as `statusworks:pool/mypack:shield`. Marks, potion effects and entries hidden by their author are not offered. The [scripting guide](docs/crafttweaker.md#your-character-sheet) lists the stat IDs and has a layout example.
 
 ## Commands
 
@@ -77,3 +82,5 @@ Section `particles`: `enabled`.
 ## Building
 
 Gradle wrapper 9.7.0, run with a current JDK (the project uses Java 25); the mod compiles to Java 8 bytecode through the toolchain. `./gradlew build` builds the mod and runs the unit tests. Development runs include CraftTweaker unless Gradle is started with `-PnoCraftTweaker`.
+
+The build also needs `yourcharactersheet-1.0.0.jar` in the folder `libs/`, which Git ignores; `gradle/scripts/dependencies.gradle` has its SHA-256. The Statusworks jar contains nothing from it. Development runs include it unless Gradle is started with `-PnoCharacterSheet`.
