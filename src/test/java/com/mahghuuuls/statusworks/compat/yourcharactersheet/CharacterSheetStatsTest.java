@@ -250,6 +250,17 @@ class CharacterSheetStatsTest {
     }
 
     @Test
+    void aSheetWithoutAPartOfAStatGetsAnEmptyListAndOneWarning() {
+        LinkageError missing = new NoSuchMethodError("StatDefinition$Builder.decimals");
+        CharacterSheetStats source = new CharacterSheetStats(() -> {
+            throw missing;
+        }, logger);
+        assertEquals(Collections.emptyList(), source.stats());
+        assertEquals(Collections.emptyList(), source.stats());
+        assertEquals(Collections.singletonList(missing), logged);
+    }
+
+    @Test
     void theClockCountsAStartedSecondAndWritesHours() {
         assertEquals("0:00", SheetValues.clock(0));
         assertEquals("0:01", SheetValues.clock(1));

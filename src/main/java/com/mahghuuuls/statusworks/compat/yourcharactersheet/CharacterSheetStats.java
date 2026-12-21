@@ -12,6 +12,7 @@ import com.mahghuuuls.yourcharactersheet.api.StatVisibility;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
@@ -31,6 +32,8 @@ public final class CharacterSheetStats implements StatSource {
 
     private final Supplier<List<HudDefinition>> rows;
     private final Logger logger;
+    /** Whether the warning about a sheet that does not fit was logged. */
+    private boolean warned;
 
     CharacterSheetStats(Supplier<List<HudDefinition>> rows, Logger logger) {
         this.rows = rows;
@@ -49,9 +52,25 @@ public final class CharacterSheetStats implements StatSource {
         return () -> CharacterSheetApi.sourceChanged(source);
     }
 
-    /** The stats in the HUD's order: priority, then registration. */
+    /**
+     * The stats in the HUD's order: priority, then registration. None, with one warning, when the sheet no
+     * longer has what a stat is made of.
+     */
     @Override
     public List<StatDefinition> stats() {
+        try {
+            return build();
+        } catch (LinkageError e) {
+            if (!warned) {
+                warned = true;
+                logger.warn("Statusworks: the installed Your Character Sheet does not fit this version of "
+                        + "Statusworks. Statuses, pools and cooldowns are not on the sheet; everything else works.", e);
+            }
+            return Collections.emptyList();
+        }
+    }
+
+    private List<StatDefinition> build() {
         List<HudDefinition> ordered = new ArrayList<>(rows.get());
         ordered.sort(Comparator.<HudDefinition>comparingInt(row -> row.priority).thenComparingInt(row -> row.index));
         List<StatDefinition> stats = new ArrayList<>();

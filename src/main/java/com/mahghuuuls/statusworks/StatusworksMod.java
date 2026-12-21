@@ -59,8 +59,7 @@ public class StatusworksMod {
     public static CommonProxy proxy;
 
     private StatusworksCore core;
-    /** Tells Your Character Sheet that the presentation table is new; does nothing without that mod. */
-    private Runnable tableChanged = () -> { };
+    private final CharacterSheetLink characterSheet = new CharacterSheetLink(LOGGER);
 
     @Mod.EventHandler
     public void construct(FMLConstructionEvent event) {
@@ -102,7 +101,7 @@ public class StatusworksMod {
     public void init(FMLInitializationEvent event) {
         // The sheet's classes load with this call, so it must stay behind the check.
         if (Loader.isModLoaded("yourcharactersheet")) {
-            tableChanged = CharacterSheetStats.register(core.ownEntries::rows, LOGGER);
+            characterSheet.register(() -> CharacterSheetStats.register(core.ownEntries::rows, LOGGER));
         }
     }
 
@@ -132,7 +131,7 @@ public class StatusworksMod {
     public void serverStarting(FMLServerStartingEvent event) {
         checkModdedAttributes(event);
         core.ownEntries.buildTable();
-        tableChanged.run();
+        characterSheet.tableChanged();
         event.registerServerCommand(new StatusworksCommand(new StatusworksCommand.Context(core.statuses,
                 core.pools, core.cooldowns, core.marks, core.registry, core.diagnosticLog, core.timings,
                 core.errorCounts, LOGGER)));
