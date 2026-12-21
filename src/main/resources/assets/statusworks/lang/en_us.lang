@@ -14,6 +14,14 @@ statusworks.detail.harmful=Harmful
 statusworks.detail.nosource=No source
 statusworks.detail.group=%s: %s (%s)
 
+# Stats on Your Character Sheet
+statusworks.sheet.active=Active
+statusworks.sheet.time=%s Time
+statusworks.sheet.time_left=Time left: %s
+statusworks.sheet.time_left.text=Time until it ends.
+statusworks.sheet.next_stack=Next stack ends in: %s
+statusworks.sheet.next_stack.text=Time until the next stack ends.
+
 # Potion effect descriptions (1.5.0), written for Statusworks. Shown in the HUD tooltip of an active effect
 # when no other text is set. Statusworks reads statusworks.description.<mod>.<effect> first (only its own
 # tooltip), then description.<effect name> (Potion Descriptions and resource packs), then these.

@@ -2,6 +2,7 @@ package com.mahghuuuls.statusworks;
 
 import com.mahghuuuls.statusworks.api.StatusworksApi;
 import com.mahghuuuls.statusworks.command.StatusworksCommand;
+import com.mahghuuuls.statusworks.compat.yourcharactersheet.CharacterSheetStats;
 import com.mahghuuuls.statusworks.config.ServerConfig;
 import com.mahghuuuls.statusworks.core.definition.DefinitionRegistry;
 import com.mahghuuuls.statusworks.core.state.EntityState;
@@ -21,9 +22,11 @@ import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLConstructionEvent;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
@@ -37,15 +40,15 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Mod entry point. CraftTweaker is optional and declared with an inclusive minimum and no
- * upper bound; nothing is required beyond Forge.
+ * Mod entry point. CraftTweaker and Your Character Sheet are optional and declared with an inclusive
+ * minimum and no upper bound; nothing is required beyond Forge.
  */
 @Mod(
         modid = Tags.MOD_ID,
         name = Tags.MOD_NAME,
         version = Tags.VERSION,
         acceptedMinecraftVersions = "[1.12.2]",
-        dependencies = "after:crafttweaker@[4.1.20,)"
+        dependencies = "after:crafttweaker@[4.1.20,);after:yourcharactersheet@[1.0.0,)"
 )
 public class StatusworksMod {
 
@@ -56,6 +59,8 @@ public class StatusworksMod {
     public static CommonProxy proxy;
 
     private StatusworksCore core;
+    /** Tells Your Character Sheet that the presentation table is new; does nothing without that mod. */
+    private Runnable tableChanged = () -> { };
 
     @Mod.EventHandler
     public void construct(FMLConstructionEvent event) {
@@ -94,6 +99,14 @@ public class StatusworksMod {
     }
 
     @Mod.EventHandler
+    public void init(FMLInitializationEvent event) {
+        // The sheet's classes load with this call, so it must stay behind the check.
+        if (Loader.isModLoaded("yourcharactersheet")) {
+            tableChanged = CharacterSheetStats.register(core.ownEntries::rows, LOGGER);
+        }
+    }
+
+    @Mod.EventHandler
     public void loadComplete(FMLLoadCompleteEvent event) {
         core.contributionTypes.freeze();
         List<DefinitionRegistry.Error> errors = core.registry.freeze();
@@ -119,6 +132,7 @@ public class StatusworksMod {
     public void serverStarting(FMLServerStartingEvent event) {
         checkModdedAttributes(event);
         core.ownEntries.buildTable();
+        tableChanged.run();
         event.registerServerCommand(new StatusworksCommand(new StatusworksCommand.Context(core.statuses,
                 core.pools, core.cooldowns, core.marks, core.registry, core.diagnosticLog, core.timings,
                 core.errorCounts, LOGGER)));

@@ -32,6 +32,8 @@ import net.minecraftforge.fml.common.event.FMLServerStoppingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.Collections;
+
 /**
  * Development test addon for Statusworks. Lives in its own source set, runs only in the development client and
  * server, and never ships. It registers test definitions through the public API exactly as an addon would, and
@@ -314,6 +316,17 @@ public class DevTestMod {
         for (String filler : new String[]{"fill1", "fill2", "fill3"}) {
             register(StatusDefinition.builder(id(filler)).defaultDuration(6000)
                     .presentation(Presentation.builder().priority(9).build()).build());
+        }
+        // Character sheet tests: a pool with every presentation text, a pool whose author hides the amount, and with
+        // -Dstatusworks.devtest.invalid=true an id that is too long for a stat of the sheet.
+        registerPool(PoolDefinition.builder(id("pshield")).capacity(100)
+                .presentation(Presentation.builder().name("Shield").description("Takes damage before your health does.")
+                        .iconItem("minecraft:dye", 4).priority(1).build()).build());
+        registerPool(PoolDefinition.builder(id("pquiet")).capacity(100)
+                .presentation(Presentation.builder().name("Quiet").iconItem("minecraft:feather", 0).showAmount(false)
+                        .build()).build());
+        if (Boolean.getBoolean("statusworks.devtest.invalid")) {
+            register(StatusDefinition.builder(id("toolong_" + String.join("", Collections.nCopies(240, "x")))).build());
         }
         // Particle tests: red spell particles at 4 per second within 32 blocks; green dust with long distance; a
         // pool with happy-villager particles; a mark's yellow particles for its source only; hearts for a mark's

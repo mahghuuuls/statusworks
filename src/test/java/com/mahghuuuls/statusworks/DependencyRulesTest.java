@@ -26,8 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Fails when a class in the main source tree uses a mod package its own package may not depend on. Each package may
  * use itself, the packages listed for it below, and code outside the mod; the root package may use everything, and
- * no other package may use the root's classes. Only the CraftTweaker bridge may name CraftTweaker, and the pure rules
- * may not name Minecraft or Forge. A package the table does not list fails, so a new package needs a decision.
+ * no other package may use the root's classes. Only the CraftTweaker bridge may name CraftTweaker, only the sheet
+ * package may name Your Character Sheet, and the pure rules may not name Minecraft or Forge. A package the table does
+ * not list fails, so a new package needs a decision.
  *
  * <p>The scan reads imports and fully qualified names in code, with comments and string literals removed. It checks
  * packages, not classes: finer limits (only read views for commands, only the server senders of the network package,
@@ -64,6 +65,8 @@ class DependencyRulesTest {
         ALLOWED.put("command", Arrays.asList("api", "core"));
         ALLOWED.put("config", Collections.<String>emptyList());
         ALLOWED.put("compat.crafttweaker", Collections.singletonList("api"));
+        // The presentation table is the one owner of what a player may know, so the sheet's stats come from it.
+        ALLOWED.put("compat.yourcharactersheet", Arrays.asList("api", "network"));
     }
 
     private static final Pattern PACKAGE = Pattern.compile("^\\s*package\\s+([\\w.]+)\\s*;", Pattern.MULTILINE);
@@ -72,6 +75,8 @@ class DependencyRulesTest {
             + "(?!\\w)((?:\\.[a-z]\\w*)*)(?:\\.([A-Z]\\w*|\\*))?");
     private static final Pattern CRAFTTWEAKER =
             Pattern.compile("(?<![\\w.])(crafttweaker|stanhebben|com\\.blamejared\\.ctgui)\\.");
+    private static final Pattern CHARACTER_SHEET =
+            Pattern.compile("(?<![\\w.])com\\.mahghuuuls\\.yourcharactersheet\\.");
     private static final Pattern MINECRAFT = Pattern.compile("(?<![\\w.])net\\.minecraft(forge)?\\.");
     private static final Pattern COMMENT_OR_STRING = Pattern.compile(
             "/\\*.*?\\*/|//[^\\n]*|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'", Pattern.DOTALL);
@@ -133,6 +138,17 @@ class DependencyRulesTest {
     }
 
     @Test
+    void onlyTheSheetPackageNamesYourCharacterSheet() {
+        String use = "import com.mahghuuuls.yourcharactersheet.api.StatValue;\n";
+        assertTrue(check("A.java", "package com.mahghuuuls.statusworks.compat.yourcharactersheet;\n" + use)
+                .isEmpty());
+        assertEquals(1, check("B.java", "package com.mahghuuuls.statusworks;\n" + use).size());
+        // The root calls the package without naming a class of the sheet.
+        assertTrue(check("C.java", "package com.mahghuuuls.statusworks;\n"
+                + "import com.mahghuuuls.statusworks.compat.yourcharactersheet.CharacterSheetStats;\n").isEmpty());
+    }
+
+    @Test
     void onlyTheRootUsesTheRootsClasses() {
         assertEquals(1, check("A.java", "package com.mahghuuuls.statusworks.api;\n"
                 + "import com.mahghuuuls.statusworks.StatusworksMod;\n").size());
@@ -189,6 +205,9 @@ class DependencyRulesTest {
         }
         if (!within(own, "compat.crafttweaker") && CRAFTTWEAKER.matcher(body).find()) {
             broken.add(name + " (" + own + ") uses CraftTweaker");
+        }
+        if (!within(own, "compat.yourcharactersheet") && CHARACTER_SHEET.matcher(body).find()) {
+            broken.add(name + " (" + own + ") uses Your Character Sheet");
         }
         if (within(own, "core.rule") && MINECRAFT.matcher(body).find()) {
             broken.add(name + " (" + own + ") uses net.minecraft");

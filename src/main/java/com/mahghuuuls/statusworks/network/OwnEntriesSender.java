@@ -16,6 +16,7 @@ import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -49,6 +50,11 @@ public final class OwnEntriesSender {
     /** Builds the table from the definitions as they are after the server-start checks. */
     public void buildTable() {
         table = PresentationTable.build(registry);
+    }
+
+    /** The rows a player may know about, as the last {@link #buildTable} left them; none before the first one. */
+    public List<HudDefinition> rows() {
+        return table == null ? Collections.<HudDefinition>emptyList() : table.rows();
     }
 
     /** The presentation table, shared with the audience sender. */
