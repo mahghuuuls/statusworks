@@ -258,9 +258,9 @@ This needs no script. With the inventory open, pointing at one of your potion ef
 
 ## Your Character Sheet
 
-This needs no script. With Your Character Sheet 1.0.0 or newer on the server and the clients, your statuses, pools and cooldowns are stats on its sheet, with the name, description and icon from `Presentation` (without a name, the part of the id after the colon). The HUD does not change.
+This needs no script. With Your Character Sheet 1.0.0 or newer on the server and the clients, you can place your statuses, pools and cooldowns on its sheet, with the name, description and icon from `Presentation` (without a name, the part of the id after the colon). The HUD does not change.
 
-In the sheet's normal layout, each one has a row in the category `status` while the player has it. To choose the place yourself, name the stat ID in `config/yourcharactersheet/layout.json` (on a server, the server's file; players get the layout from it):
+None of them is on the sheet until your layout names it. To place one, name its stat ID in `config/yourcharactersheet/layout.json` (on a server, the server's file; players get the layout from it):
 
 | Stat ID | What the row shows |
 | --- | --- |
@@ -270,7 +270,7 @@ In the sheet's normal layout, each one has a row in the category `status` while 
 | `statusworks:status_time/<id>` | Only the time left of a status that has a timer. |
 | `statusworks:pool_time/<id>` | Only the time left of a pool that has a lifetime. |
 
-`<id>` is the full id of your definition, so the pool `mypack:shield` is `statusworks:pool/mypack:shield`. The file starts as a copy of the normal layout, which already has the category `status` in the tab `general`. In your file, add only the `stats` list to that category. The example below is a complete file: used as it is, it takes the other tabs and rows, such as Maximum Health, off the sheet. It puts a shield, its time and a dash cooldown in one category:
+`<id>` is the full id of your definition, so the pool `mypack:shield` is `statusworks:pool/mypack:shield`. The file starts as a copy of the sheet's normal layout, which has an empty category `status` in the tab `general`. To use that category, add only the `stats` list to it. The example below is a complete file: used as it is, it takes the other tabs and rows, such as Maximum Health, off the sheet. It puts a shield, its time and a dash cooldown in one category:
 
 ```json
 {
@@ -298,9 +298,8 @@ In the sheet's normal layout, each one has a row in the category `status` while 
 }
 ```
 
-- The sheet chooses its rows when it opens or the tab changes: an entry has a row if the player has it then, or if it is a favorite. With `"visibility": "always"` the row is always there, and shows a dash while the player does not have the entry.
-- Entries that your layout does not name still show in the category `status`, after the ones you placed there, or in a tab with the ID `other` if your layout has no such category. To take one off the sheet but keep it on the HUD, name it with `"visibility": "hidden"`.
-- The two time stats are on the sheet only when your layout names them. A row with a count or an amount already shows the time when the player points at it.
+- The sheet chooses its rows when it opens or the tab changes: a placed entry has a row if the player has it then, or if it is a favorite. With `"visibility": "always"` the row is always there, and shows a dash while the player does not have the entry.
+- You need a time stat only to show the time in a row of its own. A row with a count or an amount already shows the time when the player points at it.
 - For a `gradual` or `independent` status, the time shown is the time until the next stack ends. For a `per_source` status, the count is the total of all sources, and the time is the soonest of their timers.
 - With `showTime(false)`, no time is on the sheet, and the time stat does not exist. A row without a count or an amount then shows "Active".
 - `hidden()` keeps an entry off the HUD, the sheet and the sheet's diagnostics list. Marks and potion effects are not offered.

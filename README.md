@@ -13,7 +13,7 @@ Statusworks is a Minecraft 1.12.2 Forge library that tracks custom state on play
 - Mod id `statusworks`, version `1.7.0`, root package `com.mahghuuuls.statusworks`.
 - Required on the server and on every client. The server owns all state; clients only draw the HUD and particles they are sent.
 - Optional dependency: CraftTweaker, declared as `after:crafttweaker@[4.1.20,)`. Without it, everything except scripts works.
-- Optional dependency: Your Character Sheet, declared as `after:yourcharactersheet@[1.0.0,)`. With it, statuses, pools and cooldowns are stats on its sheet.
+- Optional dependency: Your Character Sheet, declared as `after:yourcharactersheet@[1.0.0,)`. With it, a modpack can place statuses, pools and cooldowns on its sheet.
 - Built and tested for Forge 14.23.5 and Cleanroom.
 
 ## Concepts
@@ -47,7 +47,7 @@ Scripts use `mods.statusworks.Statuses`, `Pools`, `Marks`, `Cooldowns`, `Contrib
 
 ## Your Character Sheet
 
-With Your Character Sheet 1.0.0 or newer on the server and the clients, a player's active statuses, pools and cooldowns show in the sheet's category `status`. A modpack can place each one by its stat ID, such as `statusworks:pool/mypack:shield`. Marks, potion effects and entries hidden by their author are not offered. The [scripting guide](docs/crafttweaker.md#your-character-sheet) lists the stat IDs and has a layout example.
+With Your Character Sheet 1.0.0 or newer on the server and the clients, a modpack can place statuses, pools and cooldowns on the sheet, each one by its stat ID, such as `statusworks:pool/mypack:shield`. None is on the sheet until the modpack's layout names it. Marks, potion effects and entries hidden by their author are not offered. The [scripting guide](docs/crafttweaker.md#your-character-sheet) lists the stat IDs and has a layout example.
 
 ## Commands
 

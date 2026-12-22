@@ -130,7 +130,7 @@ class CharacterSheetStatsTest {
     }
 
     @Test
-    void theEntryHasTheAuthorsLookAndACategoryAndTheTimeHasNone() {
+    void theEntryHasTheAuthorsLookAndOnlyThePackPlacesIt() {
         pool("p:shield", Presentation.builder().nameKey("p.shield").description("Blocks 50% of hits.").decimals(1)
                 .iconItem("minecraft:dye", 4).build());
         pool("p:plain", Presentation.builder().iconTexture("p:textures/x.png").build());
@@ -138,7 +138,7 @@ class CharacterSheetStatsTest {
         StatDefinition shield = stats.get(0);
         assertEquals(StatText.translated("p.shield", "p.shield"), shield.name());
         assertEquals(StatText.plain("Blocks 50% of hits."), shield.description());
-        assertEquals("status", shield.category());
+        assertNull(shield.category());
         assertEquals(StatVisibility.APPLICABLE, shield.visibility());
         assertEquals(Integer.valueOf(1), shield.decimals());
         assertEquals("minecraft:dye@4", shield.icon());

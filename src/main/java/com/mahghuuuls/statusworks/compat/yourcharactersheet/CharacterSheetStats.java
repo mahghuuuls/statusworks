@@ -27,9 +27,6 @@ import java.util.function.Supplier;
  */
 public final class CharacterSheetStats implements StatSource {
 
-    /** The sheet's own category for what is active on a player now. */
-    private static final String CATEGORY = "status";
-
     private final Supplier<List<HudDefinition>> rows;
     private final Logger logger;
     /** Whether the warning about a sheet that does not fit was logged. */
@@ -115,22 +112,25 @@ public final class CharacterSheetStats implements StatSource {
         }
     }
 
-    /** The entry itself. It suggests a category, so it is on the sheet while it is active. */
+    /** The entry itself. */
     private static StatDefinition entry(String prefix, HudDefinition row, StatReader reader) {
-        StatDefinition.Builder stat = stat(prefix, row, reader).name(authorText(row.name, row.nameIsKey))
-                .category(CATEGORY);
+        StatDefinition.Builder stat = stat(prefix, row, reader).name(authorText(row.name, row.nameIsKey));
         if (row.description != null) {
             stat.description(authorText(row.description, row.descriptionIsKey));
         }
         return stat.build();
     }
 
-    /** The remaining time alone. It suggests no category, so it is on the sheet only when the pack places it. */
+    /** The remaining time alone. */
     private static StatDefinition time(String prefix, HudDefinition row, StatReader reader) {
         return stat(prefix, row, reader).name(StatText.translated("statusworks.sheet.time", "%s Time",
                 authorText(row.name, row.nameIsKey))).description(SheetValues.timerMeaning(row)).build();
     }
 
+    /**
+     * No stat suggests a category, so none is on the sheet until the pack places it. A placed stat has a row while it
+     * applies, unless the pack chooses otherwise.
+     */
     private static StatDefinition.Builder stat(String prefix, HudDefinition row, StatReader reader) {
         StatDefinition.Builder stat = StatDefinition.builder("statusworks:" + prefix + row.id, reader)
                 .decimals(row.decimals).visibility(StatVisibility.APPLICABLE);
