@@ -4,8 +4,11 @@ import com.mahghuuuls.statusworks.network.HudDefinition;
 import com.mahghuuuls.statusworks.network.HudEntry;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -96,6 +99,37 @@ class HudTextTest {
         assertTrue(HudText.under(pool, entry(0, 5, 10, -1, null), -1, true).isEmpty(), "a bar, no text");
         assertEquals(-1, HudText.bar(row(HudDefinition.STATUS, 3, true, true, true, 0), entry(1, 0, 0, 10, null)),
                 1e-9);
+    }
+
+    @Test
+    void theTooltipLeavesOutATimeTheAuthorHid() {
+        for (byte kind : new byte[]{HudDefinition.STATUS, HudDefinition.POOL, HudDefinition.COOLDOWN,
+                HudDefinition.MARK}) {
+            assertEquals("1:05", HudText.tooltipTime(row(kind, 3, true, true, true, 0), 65 * 20));
+            assertEquals("", HudText.tooltipTime(row(kind, 3, true, true, false, 0), 65 * 20));
+        }
+        assertEquals("0s", HudText.tooltipTime(row(HudDefinition.STATUS, 3, true, true, true, 0), 0));
+        assertEquals("", HudText.tooltipTime(row(HudDefinition.STATUS, 3, true, true, true, 0), -1), "no timer");
+    }
+
+    @Test
+    void aSourceLineLeavesOutWhatTheAuthorHid() throws IOException {
+        assertEquals("Zombie: 3 (10s)", sourceLine(true, true, 200));
+        assertEquals("Zombie: 3", sourceLine(true, false, 200));
+        assertEquals("Zombie (10s)", sourceLine(false, true, 200));
+        assertEquals("Zombie", sourceLine(false, false, 200));
+        assertEquals("Zombie: 3", sourceLine(true, true, -1), "no timer: no empty brackets");
+        assertEquals("Zombie", sourceLine(false, true, -1));
+    }
+
+    /** The line as the detail view makes it, with the text of the shipped language file. */
+    private static String sourceLine(boolean count, boolean time, int remaining) throws IOException {
+        Properties lang = new Properties();
+        try (InputStream in = HudText.class.getResourceAsStream("/assets/statusworks/lang/en_us.lang")) {
+            lang.load(in);
+        }
+        String key = HudText.sourceKey(row(HudDefinition.STATUS, 5, count, true, time, 0), remaining);
+        return String.format(lang.getProperty(key), "Zombie", 3, HudText.fullTime(remaining));
     }
 
     @Test

@@ -13,6 +13,9 @@ statusworks.detail.inactive=Inactive: the other one is not near or not loaded.
 statusworks.detail.harmful=Harmful
 statusworks.detail.nosource=No source
 statusworks.detail.group=%s: %s (%s)
+statusworks.detail.group.count=%1$s: %2$s
+statusworks.detail.group.time=%1$s (%3$s)
+statusworks.detail.group.source=%1$s
 
 # Stats on Your Character Sheet
 statusworks.sheet.active=Active

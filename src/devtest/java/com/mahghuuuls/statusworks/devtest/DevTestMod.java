@@ -299,6 +299,13 @@ public class DevTestMod {
                 .presentation(Presentation.builder().nameKey("statusworks_devtest.snapshot.texture")
                         .iconTexture("minecraft:textures/items/bucket_water.png").priority(4).showCount(false)
                         .showTime(false).build()).build());
+        // Per-source statuses whose author hides the time, the count, or both, for the detail tooltip (1.7.0).
+        for (String hides : new String[]{"time", "count", "both"}) {
+            register(logged(StatusDefinition.builder(id("srchide" + hides))).limit(5).defaultDuration(6000)
+                    .presentation(Presentation.builder().name("Hides " + hides).iconItem("minecraft:redstone", 0)
+                            .showCount("time".equals(hides)).showTime("count".equals(hides)).build())
+                    .ownership(Ownership.PER_SOURCE).build());
+        }
         // Player entries tests: one hidden definition of each other kind ("secret" is the status), a mark whose
         // particles reach a client while neither side has it on its HUD, and one id in two kinds.
         Presentation hidden = Presentation.builder().hidden().build();

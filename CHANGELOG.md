@@ -13,6 +13,10 @@ Client and server must run the same Statusworks version: update both to 1.7.0.
 - For modpack creators: with Your Character Sheet (1.0.0 or newer) installed, you can place statuses, pools and cooldowns on its sheet by stat ID, such as `statusworks:pool/mypack:shield`. None is on the sheet until your layout names it (see the [scripting guide](docs/crafttweaker.md#your-character-sheet)).
 - A placed entry has a row while the player has it: the stack count, the pool's amount and capacity, or the time left. Pointing at a count or an amount shows the time left, if there is a timer. Separate time stats, such as `statusworks:pool_time/mypack:shield`, show only the time. Entries hidden by their author and marks are not offered.
 
+### Fixed
+
+- The tooltip of an entry on the Statusworks HUD (inventory open) no longer shows a time that the pack creator hid with `showTime(false)`. For a status with `per_source` ownership, the lines for each source also leave out a count hidden with `showCount(false)`. The tooltip still says what the timer means.
+
 ### Compatibility
 
 - Scripts and worlds from 1.6.0 work as before, with or without Your Character Sheet.

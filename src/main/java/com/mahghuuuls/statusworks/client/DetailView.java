@@ -21,8 +21,9 @@ import java.util.Set;
 /**
  * With the inventory open (survival or creative), draws the same HUD layout in the same place, at full brightness.
  * Pointing at an entry shows its name, its description, a pool's amount, the full time, what its timer means, a
- * mark's other participant, and for a {@code per_source} status each source's count and time. A potion entry shows
- * the detail lines of {@link PotionDetails} where a description goes.
+ * mark's other participant, and for a {@code per_source} status each source's count and time. An amount, a count or
+ * a time that the author hid is left out. A potion entry shows the detail lines of {@link PotionDetails} where a
+ * description goes.
  *
  * Pointing at the {@code +N} cell lists the entries over the maximum.
  *
@@ -114,8 +115,9 @@ public final class DetailView {
         if (row.kind == HudDefinition.POOL && row.showAmount) {
             lines.add("§f" + HudText.amount(s.entry.amount, s.entry.capacity, row.decimals));
         }
-        if (s.remaining >= 0) {
-            lines.add("§e" + HudText.fullTime(s.remaining));
+        String time = HudText.tooltipTime(row, s.remaining);
+        if (!time.isEmpty()) {
+            lines.add("§e" + time);
         }
         lines.add("§7" + I18n.format("statusworks.timer." + row.timerMode));
         if (row.kind == HudDefinition.MARK && s.entry.other != null) {
@@ -128,8 +130,8 @@ public final class DetailView {
         for (int i = 0; i < s.entry.groups.size(); i++) {
             HudEntry.Group g = s.entry.groups.get(i);
             String who = g.source.isEmpty() ? I18n.format("statusworks.detail.nosource") : g.source;
-            String time = HudText.fullTime(s.groupRemaining.get(i));
-            lines.add("§7" + I18n.format("statusworks.detail.group", who, g.count, time));
+            int left = s.groupRemaining.get(i);
+            lines.add("§7" + I18n.format(HudText.sourceKey(row, left), who, g.count, HudText.fullTime(left)));
         }
         return lines;
     }

@@ -59,6 +59,23 @@ public final class HudText {
         return time(ticks);
     }
 
+    /** The tooltip's exact time of an entry, or "" when it has no timer or its author hid the time. */
+    public static String tooltipTime(HudDefinition row, int remaining) {
+        return row.showTime ? fullTime(remaining) : "";
+    }
+
+    /**
+     * The language key of one source's line in a {@code per_source} status's tooltip, which leaves out what the
+     * author hid. Every key takes the source, the count and the time, in this order.
+     */
+    public static String sourceKey(HudDefinition row, int remaining) {
+        boolean time = !tooltipTime(row, remaining).isEmpty();
+        if (row.showCount) {
+            return time ? "statusworks.detail.group" : "statusworks.detail.group.count";
+        }
+        return time ? "statusworks.detail.group.time" : "statusworks.detail.group.source";
+    }
+
     /** {@code 12.3/50}: the amount with its decimals, the capacity without decimals when it is whole. */
     public static String amount(double amount, double capacity, int decimals) {
         return fixed(amount, decimals) + "/" + (capacity == Math.rint(capacity) ? fixed(capacity, 0)
