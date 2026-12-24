@@ -68,19 +68,14 @@ dependencies {
     }
 
     // Your Character Sheet 1.0.0 (optional integration), the inclusive minimum of after:yourcharactersheet@[1.0.0,)
-    // in StatusworksMod. The sheet is not on CurseForge yet, so a fresh checkout needs its jar in libs/ (ignored by
-    // Git): yourcharactersheet-1.0.0.jar, 168589 bytes, SHA-256
-    // 2e5122778b5d634de96e76a867895aef35ad5e84e10d9903aac65821410e4c8e. It is never shipped and never in the jar.
-    def sheetJar = file('libs/yourcharactersheet-1.0.0.jar')
-    if (!sheetJar.exists()) {
-        throw new GradleException("Put yourcharactersheet-1.0.0.jar in libs/; see gradle/scripts/dependencies.gradle.")
-    }
+    // in StatusworksMod. The numbers are its CurseForge project and file. It is never shipped and never in the jar.
+    def sheet = 'curse.maven:your-character-sheet-1893444:10516314'
     // The API names Minecraft types only by class name, so compiling and the unit tests use the jar as it is.
-    compileOnly files(sheetJar)
-    testImplementation files(sheetJar)
+    compileOnly sheet
+    testImplementation sheet
     // Run with -PnoCharacterSheet to check the mod without it.
     if (!project.hasProperty('noCharacterSheet')) {
-        runtimeOnly rfg.deobf(files(sheetJar))
+        runtimeOnly rfg.deobf(sheet)
     }
 }
 

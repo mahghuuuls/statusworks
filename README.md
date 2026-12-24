@@ -83,4 +83,4 @@ Section `particles`: `enabled`.
 
 Gradle wrapper 9.7.0, run with a current JDK (the project uses Java 25); the mod compiles to Java 8 bytecode through the toolchain. `./gradlew build` builds the mod and runs the unit tests. Development runs include CraftTweaker unless Gradle is started with `-PnoCraftTweaker`.
 
-The build also needs `yourcharactersheet-1.0.0.jar` in the folder `libs/`, which Git ignores; `gradle/scripts/dependencies.gradle` has its SHA-256. The Statusworks jar contains nothing from it. Development runs include it unless Gradle is started with `-PnoCharacterSheet`.
+The build gets Your Character Sheet 1.0.0 from CurseForge. The Statusworks jar contains nothing from it. Development runs include it unless Gradle is started with `-PnoCharacterSheet`.
